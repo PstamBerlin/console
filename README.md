@@ -1,4 +1,4 @@
-# Our own game console
+# peter:001, my own game console
 
 The website about a folding game console with two screens that is being designed from scratch: https://console.peterstam.eu
 

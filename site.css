@@ -76,3 +76,4 @@ footer{padding:70px var(--edge) 50px;color:rgba(255,255,255,.88);font-weight:600
 @media (max-width:900px){.folds summary{grid-template-columns:minmax(0,1fr) 24px;gap:2px 14px}.folds .short{grid-row:2;font-size:16px}.folds summary::after{grid-column:2;grid-row:1/3}.folds summary b{font-size:18px}#asks summary::after{grid-row:1}.folds .in{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){.lean.back,.folds summary::after{transition:none}}
 @media (max-width:359px){.cross,.face{grid-template:repeat(3,44px)/repeat(3,44px)}.pad{gap:8px}}
+.first h1{font-size:clamp(36px,4.1vw,64px)}.bar nav a{white-space:nowrap}@media (max-width:900px){.first h1{font-size:40px}}@media (max-width:379px){.first h1{font-size:34px}.bar nav a{padding:0 3px;font-size:14px}}
