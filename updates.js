@@ -13,6 +13,6 @@ window.UPDATES = [
       en: 'The D-pad and the four small buttons under the screen now share one circuit board. That is one cable less to fit. We also found better click switches, and the D-pad got little pockets underneath so it can tip freely. All of it is checked on the computer. Nothing is built yet.',
       de: 'Das Steuerkreuz und die vier kleinen Knöpfe unter dem Bildschirm teilen sich jetzt eine Platine. Das ist ein Kabel weniger. Außerdem haben wir bessere Klickschalter gefunden, und das Steuerkreuz hat unten kleine Taschen bekommen, damit es frei kippen kann. Alles ist am Computer geprüft. Gebaut ist noch nichts.'
     },
-    picture: { file: 'boards.webp', en: 'Drawing of the purple button boards, seen from above and from below', de: 'Zeichnung der lila Knopfplatinen, von oben und von unten' }
+    picture: { file: 'boards.webp', en: 'Drawing of the four purple circuit boards for all the buttons, seen from above', de: 'Zeichnung der vier lila Platinen für alle Knöpfe, von oben gesehen' }
   }
 ];
