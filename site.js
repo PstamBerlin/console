@@ -24,7 +24,7 @@
   $('lid').oninput = (e) => setLid(e.target.value);
   $('ghost').onclick = () => { const on = $('ghost').getAttribute('aria-pressed') !== 'true'; $('ghost').setAttribute('aria-pressed', on); if (flat && on) setFlat(false); c.to({ ghost: on ? 1 : 0 }); };
   const speakers = [...document.querySelectorAll('.snd')], paintSound = () => { for (const b of speakers) { b.setAttribute('aria-pressed', clicks.live); b.innerHTML = clicks.live ? both('Sound is on', 'Ton ist an') : both('Turn on sound', 'Ton anmachen'); } };
-  for (const b of speakers) b.onclick = () => { os.sound(!clicks.live); paintSound(); if (clicks.live) clicks.play('clack', .8); os.redraw(); };
+  for (const b of speakers) b.onclick = () => { os.sound(!clicks.live); if (fos) fos.sound(clicks.live, true); paintSound(); if (clicks.live) clicks.play('clack', .8); os.redraw(); };
   paintSound();
   $('home').onclick = () => { if (flat) setFlat(false); setLid(125, true); c.to(Object.assign({ stylus: 0, legs: 0 }, PLAY())); };
   function setFlat(on) { flat = on; $('flat').hidden = !on; $('sim').hidden = on; $('stage').classList.toggle('wide', on); $('big').setAttribute('aria-pressed', on); if (on) { $('flat').append(top.canvas, bottom.canvas); top.canvas.setAttribute('aria-hidden', 'true'); $('flat').tabIndex = 0; if (!lidOpen) setLid(125); if (!playing) { playing = true; os.power(true); label(); } } else c.dirty(); os.redraw(); }
@@ -50,7 +50,7 @@
   }
   const LISTK = [['D-pad', 'Steuerkreuz', '\u2190 \u2191 \u2193 \u2192'], ['A  B  X  Y', 'A  B  X  Y', 'A  B  X  Y'], ['L and R', 'L und R', 'Q  W'], ['L2 and R2', 'L2 und R2', '1  2'], ['Start', 'Start', 'Enter'], ['Select', 'Select', t('Space', 'Leertaste'), 'Leertaste'], ['Back', 'Zurück', 'Backspace', 'Löschtaste'], ['Menu', 'Menü', 'M'], ['Left stick', 'Linker Stick', 'I  J  K  L'], ['Right stick', 'Rechter Stick', 'T  F  G  H'], ['Volume', 'Lautstärke', 'V'], ['Power', 'Power', 'P']];
   $('keygrid').innerHTML = LISTK.map(([en, de, k, kd]) => `<div><span>${both(en, de)}</span><kbd>${kd ? both(k === 'Leertaste' ? 'Space' : k, kd) : k}</kbd></div>`).join('');
-  new IntersectionObserver((e) => { const v = e[e.length - 1].isIntersecting; os.visible(v); if (!v) letGo(); }).observe($('stage')); document.addEventListener('visibilitychange', () => os.visible(!document.hidden)); phone.addEventListener('change', () => { if (c && playing) c.to(PLAY()); });
+  new IntersectionObserver((e) => { const v = e[e.length - 1].isIntersecting; os.visible(v); if (!v) letGo(); }).observe($('stage')); document.addEventListener('visibilitychange', () => { os.visible(!document.hidden); if (used) fos.visible(!document.hidden); }); phone.addEventListener('change', () => { if (c && playing) c.to(PLAY()); });
 
   // ---- the film: the scroll position moves it, forwards and backwards ----
   const L2 = (en, de) => [en, de || en], FAR = { lid: 125, explode: 1, dim: 1, sx: .3 }, STEPS = [
@@ -69,14 +69,19 @@
     { cam: { turn: -22, tilt: 44, far: 330, at: [0, 52, 14], lid: 0, explode: 0, dim: 0, sx: 0 } }];
   $('caps').innerHTML = STEPS.map((s, i) => (!i ? '' : `<div class="cap" data-i="${i}">${s.h ? `<h2>${both(...s.h)}</h2><p>${both(...s.p)}</p>` : ''}${s.s ? `<dl>${s.s.map(([a, b, x, y]) => `<div><dt>${a === b ? a : both(a, b)}</dt><dd>${(y ? both(x, y) : x).replace(/ (W|GB|mAh)\b/g, '\u00a0$1')}</dd></div>`).join('')}</dl>` : ''}</div>`)).join('');
   const caps = [document.querySelector('.cap.first'), ...$('caps').children], N = STEPS.length - 1, film = $('film'), pin = $('pin');
-  const v = Console3D($('look'), Object.assign({ press: false, controls: false, onmove: (n) => clicks.follow(n) }, { turn: -28, tilt: 28, far: 345, x: 0, y: 62, z: 27, sx: .3 })); let fos = null, at = 0, want = 0, going = 0, shown = 0;
+  // at the start of the film the console is a real one: drag it to turn it, press its buttons. The way it was turned melts away while the film begins
+  let hands = false, used = false, base = null; const free = { turn: 0, tilt: 0, far: 0 }, play = (f) => (...a) => { if (!used) { used = true; fos.visible(true); } f(...a); };
+  const v = Console3D($('look'), Object.assign({ press: false, controls: false, onmove: (n) => clicks.follow(n), onpress: play((id, d) => fos.key(id, d)), ontouch: play((x, y, p) => { if (p === 'down') clicks.tap(); fos.touch(x, y, p); }), onstick: play((id, x, y) => fos.stick(id, x, y)) }, { turn: -28, tilt: 28, far: 345, x: 0, y: 62, z: 27, sx: .3 })); let fos = null, at = 0, want = 0, going = 0, shown = 0;
+  const rest = () => setTimeout(() => { if (!used) fos.visible(false); }, 900);
+  function setHands(on) { if (on === hands) return; hands = on; v.hands(on); if (!on) { v.to({ stylus: 0 }); fos.letGo(); if (used) { used = false; if (fos.on) fos.visible(false); else { fos.power(true); rest(); } } } }
   if (v) {
-    fos = AuroraOS({ top: v.top, bottom: v.bottom, lang, clicks, calm: true, dirty: () => v.dirty(), buzz() {}, onapp() {}, onstate(s) { if (s === 'on') setTimeout(() => fos.visible(false), 900); } }); fos.power(true);
+    fos = AuroraOS({ top: v.top, bottom: v.bottom, lang, clicks, calm, dirty: () => v.dirty(), buzz: (ms) => { if (navigator.vibrate) navigator.vibrate(ms); }, onapp() {}, onstate(s) { if (s === 'on') rest(); } }); fos.power(true);
     v.jump({ explode: 1 }); for (const s of STEPS) { const k = s.cam; if (!k.at) { const m = s.on.map((id) => v.center(id)).filter((q) => q.every(Number.isFinite)), lo = [0, 1, 2].map((i) => Math.min(...m.map((q) => q[i]))), hi = [0, 1, 2].map((i) => Math.max(...m.map((q) => q[i]))); k.at = lo.map((q, i) => (q + hi[i]) / 2); Object.assign(k, FAR); } [k.x, k.y, k.z] = k.at; delete k.at; } v.jump({ explode: 0 });
   }
   const smooth = (u) => u * u * (3 - 2 * u);
   function pose(p) {
     const i = Math.min(N - 1, Math.floor(p)), u = calm ? Math.round(p - i) : smooth(Math.max(0, Math.min(1, (p - i - .2) / .6))), a = STEPS[i].cam, b = STEPS[i + 1].cam, o = {}; for (const k in a) o[k] = a[k] + (b[k] - a[k]) * u; if (phone.matches) { const k = i + u; o.sx = 0; o.far *= k > .5 && k < N - .5 ? .84 : 1; o.sy = Math.max(0, 1 - k) * (innerHeight < 800 ? .16 : .06); if (k < 1 && innerHeight < 800) o.far *= 1 + .14 * (1 - k); } else if (innerWidth < 1240) { const k = Math.min(1, (1240 - innerWidth) / 240); o.sx *= 1 + .16 * k; o.far *= 1 + .14 * k; }
+    if (hands && base) { for (const k in free) free[k] = v.now[k] - base[k]; free.turn -= Math.round(free.turn / 360) * 360; } base = { turn: o.turn, tilt: o.tilt, far: o.far }; if (!i) for (const k in free) o[k] += free[k] * (1 - u); setHands(!i && !u); if (i) free.turn = free.tilt = free.far = 0;
     v.jump(o); const n = Math.round(i + u); if (n !== shown || !pose.once) { pose.once = true; for (const [q, e] of caps.entries()) { e.classList.toggle('on', q === n); e.style.setProperty('--way', q > n ? 1 : -1); } shown = n; v.light(STEPS[n].on || [], .95); $('skipfilm').classList.toggle('on', n > 0 && n < N); }
     $('along').firstElementChild.style.transform = `scaleY(${p / N})`; $('along').style.opacity = p > .3 && p < N - .1 ? 1 : 0;
   }
@@ -110,12 +115,12 @@
   function setLang(l, animate) {
     root.lang = l; for (const b of seg.querySelectorAll('button')) { b.classList.toggle('on', b.dataset.lang === l); b.setAttribute('aria-pressed', b.dataset.lang === l); }
     for (const e of document.querySelectorAll('[data-en]')) e.setAttribute(e.tagName === 'IMG' ? 'alt' : 'aria-label', e.dataset[l]);
-    $('sim').setAttribute('aria-label', t('The console in 3D, a working simulation. The keys are listed under it.', 'Die Konsole in 3D, eine Simulation zum Benutzen. Die Tasten stehen darunter.')); $('flat').setAttribute('aria-label', t('The two screens of the console', 'Die zwei Bildschirme der Konsole')); $('look').setAttribute('aria-label', t('The console in 3D', 'Die Konsole in 3D')); $('nolook').alt = t('Computer picture of the console', 'Computerbild der Konsole');
+    $('sim').setAttribute('aria-label', t('The console in 3D, a working simulation. The keys are listed under it.', 'Die Konsole in 3D, eine Simulation zum Benutzen. Die Tasten stehen darunter.')); $('flat').setAttribute('aria-label', t('The two screens of the console', 'Die zwei Bildschirme der Konsole')); $('look').setAttribute('aria-label', t('The console in 3D. You can turn it and press its buttons with a mouse or a finger. The simulator further down also hears your keys.', 'Die Konsole in 3D. Du kannst sie mit Maus oder Finger drehen und ihre Knöpfe drücken. Der Simulator weiter unten hört auch auf deine Tasten.')); $('nolook').alt = t('Computer picture of the console', 'Computerbild der Konsole');
     document.title = t('peter:001, my own game console', 'peter:001, meine eigene Spielkonsole'); document.querySelector('meta[name=description]').content = t('A folding game console with two screens and a see-through purple shell, designed from scratch. It is not built yet, but you can try it in the browser.', 'Eine Spielkonsole zum Klappen mit zwei Bildschirmen und durchsichtigem lila Gehäuse, selbst entworfen. Gebaut ist sie noch nicht, aber man kann sie im Browser ausprobieren.');
-    Springy.placePill(seg, animate); os.redraw(); if (fos && fos.state === 'on') { fos.visible(true); fos.redraw(); setTimeout(() => fos.visible(false), 700); }
+    Springy.placePill(seg, animate); os.redraw(); if (fos && fos.state === 'on') { fos.visible(true); fos.redraw(); rest(); }
   }
   seg.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; try { localStorage.setItem('console-lang', b.dataset.lang); } catch (_) { /* private window */ } setLang(b.dataset.lang, true); };
   setLang(lang() === 'de' ? 'de' : 'en', false); Springy.reveal(); label(); new ResizeObserver(() => Springy.placePill(seg, false)).observe(seg);
   const ready = () => { Springy.placePill(seg, false); os.redraw(); if (fos) fos.redraw(); }; if (document.fonts) Promise.all([document.fonts.load('700 40px Unbounded'), document.fonts.load('700 20px Manrope')]).then(ready, ready);
-  window.sim = { c, v, os, clicks, film: (p) => { at = want = p; pose(p); } };
+  window.sim = { c, v, os, f: fos, clicks, film: (p) => { at = want = p; pose(p); } };
 })();

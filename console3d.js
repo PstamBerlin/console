@@ -17,6 +17,7 @@
        dim 0..1 = darkens everything except the parts that c.light() lights
        sx, sy -1..1 = moves the picture aside (sx .3 = to the right), to leave room for text
    For a film that follows the scroll position call c.jump({...}) with values you work out from the scroll.
+   c.hands(false)      switches turning and pressing off, c.hands(true) on again
    c.center(id)        [x, y, z] in mm: where a part is right now, also while it is flying
    c.top, c.bottom     2D contexts of the two screens (1280 x 720 and 640 x 480). Draw, then call c.dirty()
    c.press(id, down)   moves a button: a b x y up down left right select back menu start l r l2 r2 volume power
@@ -217,6 +218,7 @@
       now, goal, center(id) { const n = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; for (const b of bodies) if (b.id === id) { const T = where(b); for (let i = 0; i < b.pos.length; i += 9) { const q = on(T, [b.pos[i], b.pos[i + 1], b.pos[i + 2], 1]); for (let m = 0; m < 3; m++) { n[m] = Math.min(n[m], q[m]); n[m + 3] = Math.max(n[m + 3], q[m]); } } } return [0, 1, 2].map((m) => (n[m] + n[m + 3]) / 2); }, top: screens.top.ctx, bottom: screens.bottom.ctx, dirty() { screens.top.dirty = screens.bottom.dirty = true; ask(); },
       to(o) { o = Object.assign({}, o); if ('turn' in o) { while (o.turn - now.turn > 180) o.turn -= 360; while (o.turn - now.turn < -180) o.turn += 360; } Object.assign(goal, o); ask(); }, jump(o) { Object.assign(goal, o); Object.assign(now, o); ask(); },
       press(id, d) { const b = down[id] || (down[id] = { at: 0, v: 0, to: 0 }); b.to = d ? 1 : 0; ask(); }, stick(id, x, y) { if (sticks[id]) { sticks[id].gx = x; sticks[id].gy = y; ask(); } },
+      hands(on) { opt.press = opt.controls = on; if (!on) cv.style.cursor = ''; },   // may it be turned and pressed right now?
       light(ids, k = 1) { for (const v of bright.values()) v.to = 0; for (const id of ids || []) { const v = bright.get(id) || { at: 0 }; v.to = k; bright.set(id, v); } ask(); }, at, draw, parts: [...new Set(bodies.map((b) => b.id))]
     }; ask(); return api;
   };

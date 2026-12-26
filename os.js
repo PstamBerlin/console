@@ -10,10 +10,10 @@
     { en: 'Sunset', de: 'Abendrot', a: '#2A0A2E', b: '#6B1B4F', c: '#C2415E', g1: '251,170,110', g2: '236,72,153' },
     { en: 'Forest', de: 'Wald', a: '#04211F', b: '#0B4540', c: '#1B7F68', g1: '110,231,183', g2: '129,140,248' }];
   const keep = { get(k, d) { try { const v = localStorage.getItem('console-' + k); return v === null ? d : JSON.parse(v); } catch (_) { return d; } }, set(k, v) { try { localStorage.setItem('console-' + k, JSON.stringify(v)); } catch (_) { /* private window */ } } };
+  const set = { look: keep.get('look', 0) % 4, bright: keep.get('bright', 5), clicks: keep.get('clicks', true) };   // one set of settings for both consoles on the page
 
   window.AuroraOS = function (o) {
     const T = o.top, B = o.bottom, L = (en, de) => (o.lang() === 'de' ? de : en), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-    const set = { look: keep.get('look', 0) % 4, bright: keep.get('bright', 5), clicks: keep.get('clicks', true) };
     let state = 'off', since = 0, until = 0, raf = 0, last = 0, app = null, awake = true, note = null, ink = 0;
     const held = {}, pad = { x: 0, y: 0 };
 
@@ -21,7 +21,7 @@
     let ac = null, out = null, loud = 2, sound = false;
     function tone(f, len, type, gain, when, slide) { if (!sound || !ac) return; const t = when || ac.currentTime, g = ac.createGain(), s = ac.createOscillator(); s.type = type || 'sine'; s.frequency.setValueAtTime(f, t); if (slide) s.frequency.exponentialRampToValueAtTime(slide, t + len); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain || .2, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + len); s.connect(g); g.connect(out); s.start(t); s.stop(t + len + .02); }
     function hiss(len, gain, when, high) { if (!sound || !ac) return; const t = when || ac.currentTime, n = ac.sampleRate * len | 0, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3); const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); f.type = 'highpass'; f.frequency.value = high || 2500; g.gain.value = gain; s.buffer = b; s.connect(f); f.connect(g); g.connect(out); s.start(t); }
-    function setSound(on) { sound = on; if (on && !ac) { if (!o.clicks.on(true)) { sound = false; return false; } ac = o.clicks.ac; out = o.clicks.out; } else o.clicks.on(on); if (ac) { if (on) ac.resume(); out.gain.value = on ? [.15, .35, .7][loud - 1] : 0; } if (on) { tone(660, .12, 'triangle', .3); tone(990, .2, 'triangle', .3, ac.currentTime + .09); } return sound; }
+    function setSound(on, quiet) { sound = on; if (on && !ac) { if (!o.clicks.on(true)) { sound = false; return false; } ac = o.clicks.ac; out = o.clicks.out; } else o.clicks.on(on); if (ac) { if (on) ac.resume(); out.gain.value = on ? [.15, .35, .7][loud - 1] : 0; } if (on && !quiet) { tone(660, .12, 'triangle', .3); tone(990, .2, 'triangle', .3, ac.currentTime + .09); } return sound; }
 
     // ---- drawing helpers ----
     const rr = (g, x, y, w, h, r) => { r = Math.min(r, w / 2, h / 2); g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
