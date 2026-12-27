@@ -7,6 +7,15 @@
    Keep the commas between the blocks, and use ' only as \' inside the text. */
 window.UPDATES = [
   {
+    date: '2026-12-27',
+    title: { en: 'A hidden cable and a heat door', de: 'Ein verstecktes Kabel und eine Wärmeklappe' },
+    text: {
+      en: 'The cable to the top screen is rolled up inside the hinge now, so you should not see it any more. The bottom got a small yellow door under the cooling. The purple resin gets soft when it is hot, and the yellow one can take a lot more heat. If we want to change it, we only print that one piece again. The boards for the memory card and the lid are drawn too, so only the big main board is missing. The computer tests also found a weak spot: beside the door the bottom still needs a support. It comes with the main board. Nothing is built yet.',
+      de: 'Das Kabel zum oberen Bildschirm liegt jetzt aufgerollt im Scharnier, man soll es also nicht mehr sehen. Der Boden hat unter der Kühlung eine kleine gelbe Klappe bekommen. Das lila Harz wird bei Hitze weich, das gelbe hält viel mehr Wärme aus. Wenn wir etwas ändern wollen, drucken wir nur dieses eine Teil neu. Auch die Platinen für die Speicherkarte und den Deckel sind gezeichnet, es fehlt also nur noch die große Hauptplatine. Die Tests am Computer haben auch eine schwache Stelle gefunden: Neben der Klappe braucht der Boden noch eine Stütze. Die kommt mit der Hauptplatine. Gebaut ist noch nichts.'
+    },
+    picture: { file: 'door.webp', en: 'The console from below: a small yellow door with two screws in the purple bottom', de: 'Die Konsole von unten: eine kleine gelbe Klappe mit zwei Schrauben im lila Boden' }
+  },
+  {
     date: '2026-12-26',
     title: { en: 'All the button boards are drawn', de: 'Alle Knopfplatinen sind gezeichnet' },
     text: {
