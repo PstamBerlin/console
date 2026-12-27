@@ -1,15 +1,15 @@
 // The realistic film: pictures that were rendered beforehand, one for every bit of scrolling, like a flip book.
-// only: true = there are pictures for the stops only; the live console flies in between.
+// ready = pictures 0 to ready are there, after that only the ones at the stops; the live console fills the gaps.
 //   const f = ConsoleFilm(canvas, { count, far, dir });  f.load(true);  f.show(n, { far, sx, sy }) -> true when a picture is there
 // count = pictures between two stops, far(n) = how far away the camera was for picture n (mm). The live 3D console shows until the pictures are loaded.
 (() => {
   const TAN = Math.tan(17 * Math.PI / 180), SETS = { wide: [.46, .36], tall: [.40, .42] };   // half the width and height of a picture, divided by the distance
-  window.ConsoleFilm = function (cv, { count, far, dir, onready, only }) {
+  window.ConsoleFilm = function (cv, { count, far, dir, onready, ready = 1e9 }) {
     const last = count.reduce((a, b) => a + b, 0), ctx = cv.getContext('2d'); if (!ctx || !window.createImageBitmap || !window.fetch) return null;
     let set = '', blobs = new Map(), maps = new Map(), queue = [], busy = 0, full = false, bad = 0, at = 0, view = null, drawn = '';
     const stops = [0]; for (const c of count) stops.push(stops[stops.length - 1] + c);
-    const KEEP = 22, name = (n) => `${dir}/${set}/${String(n).padStart(3, '0')}.webp`;
-    function plan() { const q = [...stops]; if (!only) for (const s of full ? [8, 4, 2, 1] : [8]) for (let n = 0; n <= last; n += s) q.push(n); const seen = new Set(blobs.keys()); queue = q.filter((n) => !seen.has(n) && seen.add(n)); }
+    const KEEP = 22, name = (n) => `${dir}/${set}/${String(n).padStart(3, '0')}.webp?v=2`;
+    function plan() { const q = [...stops]; for (const s of full ? [8, 4, 2, 1] : [8]) for (let n = 0; n <= Math.min(last, ready); n += s) q.push(n); const seen = new Set(blobs.keys()); queue = q.filter((n) => !seen.has(n) && seen.add(n)); }
     function pump() {
       while (busy < 6 && queue.length && bad < 5) {
         const n = queue.shift(), s = set; busy++;
@@ -32,7 +32,7 @@
       last, get loaded() { return blobs.size; },
       load(all) { const s = cv.clientWidth < cv.clientHeight * 1.05 ? 'tall' : 'wide'; if (s !== set) { set = s; for (const m of maps.values()) if (m) m.close(); blobs = new Map(); maps = new Map(); bad = 0; drawn = ''; } else if (full >= !!all && (blobs.size || busy)) return; full = full || !!all; plan(); pump(); },
       show(n, v) {
-        at = n; view = v; const i = Math.round(n); for (let k = 0; k < 6; k++) { decode(i + k); decode(i - k); } const [b, d] = best(blobs.keys()); if (b < 0 || d > (only ? .01 : 3.01)) return false; decode(b);
+        at = n; view = v; const i = Math.round(n); for (let k = 0; k < 6; k++) { decode(i + k); decode(i - k); } const [b, d] = best(blobs.keys()); if (b < 0 || d > (n <= ready ? 3.01 : .01)) return false; decode(b);
         const [, e] = best([...maps].filter((q) => q[1]).map((q) => q[0])); return e < 9 && paint();
       }
     }; return api;
