@@ -79,10 +79,19 @@
     v.jump({ explode: 1 }); for (const s of STEPS) { const k = s.cam; if (!k.at) { const m = s.on.map((id) => v.center(id)).filter((q) => q.every(Number.isFinite)), lo = [0, 1, 2].map((i) => Math.min(...m.map((q) => q[i]))), hi = [0, 1, 2].map((i) => Math.max(...m.map((q) => q[i]))); k.at = lo.map((q, i) => (q + hi[i]) / 2); Object.assign(k, FAR); } [k.x, k.y, k.z] = k.at; delete k.at; } v.jump({ explode: 0 });
   }
   const smooth = (u) => u * u * (3 - 2 * u);
+  // the studio picture lies exactly over the 3D console at the start. It fades when the page scrolls or when somebody grabs the console, and the live one is there.
+  // it was rendered from the same place: [half its width / distance, distance in mm], see CUT in photo/blender/scene.py
+  const shot = $('shot'), near = matchMedia('(max-width: 600px)'); let grabbed = false;
+  function lay(o, p) {
+    const w = $('look').clientWidth, h = $('look').clientHeight, [half, from] = near.matches ? [.285, 460] : [.38, 345], far = o.far * Math.max(1, 1.25 * h / w), size = h * half / Math.tan(17 * Math.PI / 180) * from / far;
+    if (p > .3) grabbed = false; const s = shot.style; s.width = s.height = size + 'px'; s.left = w / 2 * (1 + (o.sx || 0)) + 'px'; s.top = h / 2 * (1 - (o.sy || 0)) + 'px'; s.opacity = grabbed ? 0 : Math.max(0, Math.min(1, 1.15 - p / .16));
+  }
+  function grab(e) { if (!hands || grabbed || (e.type === 'wheel' && !e.ctrlKey)) return; grabbed = true; shot.classList.add('soft'); shot.style.opacity = 0; setTimeout(() => shot.classList.remove('soft'), 400); }
+  if (v) for (const n of ['pointerdown', 'wheel']) $('look').addEventListener(n, grab, { passive: true });
   function pose(p) {
-    const i = Math.min(N - 1, Math.floor(p)), u = calm ? Math.round(p - i) : smooth(Math.max(0, Math.min(1, (p - i - .2) / .6))), a = STEPS[i].cam, b = STEPS[i + 1].cam, o = {}; for (const k in a) o[k] = a[k] + (b[k] - a[k]) * u; if (phone.matches) { const k = i + u; o.sx = 0; o.far *= k > .5 && k < N - .5 ? .84 : 1; o.sy = Math.max(0, 1 - k) * (innerHeight < 800 ? .16 : .06); if (k < 1 && innerHeight < 800) o.far *= 1 + .14 * (1 - k); } else if (innerWidth < 1240) { const k = Math.min(1, (1240 - innerWidth) / 240); o.sx *= 1 + .16 * k; o.far *= 1 + .14 * k; }
+    const i = Math.min(N - 1, Math.floor(p)), u = calm ? Math.round(p - i) : smooth(Math.max(0, Math.min(1, (p - i - .2) / .6))), a = STEPS[i].cam, b = STEPS[i + 1].cam, o = {}; for (const k in a) o[k] = a[k] + (b[k] - a[k]) * u; if (phone.matches) { const k = i + u; o.sx = 0; o.far *= k > .5 && k < N - .5 ? .84 : 1; o.sy = Math.max(0, 1 - k) * (innerHeight < 800 ? .16 : .06); if (k < 1 && innerHeight < 800) o.far *= 1 + (innerHeight < 700 ? .34 : .14) * (1 - k); } else if (innerWidth < 1240) { const k = Math.min(1, (1240 - innerWidth) / 240); o.sx *= 1 + .16 * k; o.far *= 1 + .14 * k; }
     if (hands && base) { for (const k in free) free[k] = v.now[k] - base[k]; free.turn -= Math.round(free.turn / 360) * 360; } base = { turn: o.turn, tilt: o.tilt, far: o.far }; if (!i) for (const k in free) o[k] += free[k] * (1 - u); setHands(!i && !u); if (i) free.turn = free.tilt = free.far = 0;
-    v.jump(o); const n = Math.round(i + u); if (n !== shown || !pose.once) { pose.once = true; for (const [q, e] of caps.entries()) { e.classList.toggle('on', q === n); e.style.setProperty('--way', q > n ? 1 : -1); } shown = n; v.light(STEPS[n].on || [], .95); $('skipfilm').classList.toggle('on', n > 0 && n < N); }
+    if (!i) lay(o, p); else shot.style.opacity = 0; v.jump(o); const n = Math.round(i + u); if (n !== shown || !pose.once) { pose.once = true; for (const [q, e] of caps.entries()) { e.classList.toggle('on', q === n); e.style.setProperty('--way', q > n ? 1 : -1); } shown = n; v.light(STEPS[n].on || [], .95); $('skipfilm').classList.toggle('on', n > 0 && n < N); }
     $('along').firstElementChild.style.transform = `scaleY(${p / N})`; $('along').style.opacity = p > .3 && p < N - .1 ? 1 : 0;
   }
   function roll() { going = 0; const d = want - at; if (Math.abs(d) < .0015 || calm) at = want; else { at += d * .2; going = requestAnimationFrame(roll); } pose(at); }
