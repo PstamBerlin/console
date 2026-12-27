@@ -72,10 +72,12 @@
   // at the start of the film the console is a real one: drag it to turn it, press its buttons. The way it was turned melts away while the film begins
   let hands = false, used = false, base = null; const free = { turn: 0, tilt: 0, far: 0 }, play = (f) => (...a) => { if (!used) { used = true; fos.visible(true); } f(...a); };
   const v = Console3D($('look'), Object.assign({ press: false, controls: false, onmove: (n) => clicks.follow(n), onpress: play((id, d) => fos.key(id, d)), ontouch: play((x, y, p) => { if (p === 'down') clicks.tap(); fos.touch(x, y, p); }), onstick: play((id, x, y) => fos.stick(id, x, y)) }, { turn: -28, tilt: 28, far: 345, x: 0, y: 62, z: 27, sx: .3 })); let fos = null, at = 0, want = 0, going = 0, shown = 0;
-  const rest = () => setTimeout(() => { if (!used) fos.visible(false); }, 900);
-  function setHands(on) { if (on === hands) return; hands = on; v.hands(on); if (!on) { v.to({ stylus: 0 }); fos.letGo(); if (used) { used = false; if (fos.on) fos.visible(false); else { fos.power(true); rest(); } } } }
+  // nobody plays yet: the top screen shows the same start picture as the studio pictures, so nothing jumps when they change places
+  const logo = new Image(); logo.onload = () => greet(); let asleep = false; function greet() { if (asleep && !used && !grabbed && logo.naturalWidth) { v.top.drawImage(logo, 0, 0, v.top.canvas.width, v.top.canvas.height); v.dirty(); } } if (v && !matchMedia('(prefers-reduced-data: reduce)').matches) logo.src = 'pictures/start.webp';
+  const rest = () => setTimeout(() => { if (!used) { fos.visible(false); asleep = true; greet(); } }, 900);
+  function setHands(on) { if (on === hands) return; hands = on; v.hands(on); if (!on) { v.to({ stylus: 0 }); fos.letGo(); if (used) { used = false; if (fos.on) { fos.visible(false); greet(); } else { fos.power(true); rest(); } } } }
   if (v) {
-    fos = AuroraOS({ top: v.top, bottom: v.bottom, lang, clicks, calm, dirty: () => v.dirty(), buzz: (ms) => { if (navigator.vibrate) navigator.vibrate(ms); }, onapp() {}, onstate(s) { if (s === 'on') rest(); } }); fos.power(true);
+    fos = AuroraOS({ top: v.top, bottom: v.bottom, lang, clicks, calm, dirty: () => v.dirty(), buzz: (ms) => { if (navigator.vibrate) navigator.vibrate(ms); }, onapp() { if (!used) rest(); }, onstate(s) { if (s === 'on') rest(); } }); fos.power(true);
     v.jump({ explode: 1 }); for (const s of STEPS) { const k = s.cam; if (!k.at) { const m = s.on.map((id) => v.center(id)).filter((q) => q.every(Number.isFinite)), lo = [0, 1, 2].map((i) => Math.min(...m.map((q) => q[i]))), hi = [0, 1, 2].map((i) => Math.max(...m.map((q) => q[i]))); k.at = lo.map((q, i) => (q + hi[i]) / 2); Object.assign(k, FAR); } [k.x, k.y, k.z] = k.at; delete k.at; } v.jump({ explode: 0 });
   }
   const smooth = (u) => u * u * (3 - 2 * u);
@@ -86,12 +88,20 @@
     const w = $('look').clientWidth, h = $('look').clientHeight, [half, from] = near.matches ? [.285, 460] : [.38, 345], far = o.far * Math.max(1, 1.25 * h / w), size = h * half / Math.tan(17 * Math.PI / 180) * from / far;
     if (p > .3) grabbed = false; const s = shot.style; s.width = s.height = size + 'px'; s.left = w / 2 * (1 + (o.sx || 0)) + 'px'; s.top = h / 2 * (1 - (o.sy || 0)) + 'px'; s.opacity = grabbed ? 0 : Math.max(0, Math.min(1, 1.15 - p / .16));
   }
-  function grab(e) { if (!hands || grabbed || (e.type === 'wheel' && !e.ctrlKey)) return; grabbed = true; shot.classList.add('soft'); shot.style.opacity = 0; setTimeout(() => shot.classList.remove('soft'), 400); }
+  // the film itself is a flip book of rendered pictures (film.js); the live console is only under it
+  const COUNT = [26, 15, 15, 15, 15, 15, 15, 15, 15, 15, 24, 16], CUM = COUNT.reduce((a, c) => a.concat(a[a.length - 1] + c), [0]), reel = $('reel'), along = (n) => { let i = 0; while (i < COUNT.length - 1 && n > CUM[i + 1]) i++; return [i, smooth(Math.max(0, Math.min(1, (n - CUM[i]) / COUNT[i])))]; };
+  const flip = v && window.ConsoleFilm ? ConsoleFilm(reel, { only: true, count: COUNT, dir: 'film', far: (n) => { const [i, u] = along(n); return STEPS[i].cam.far + (STEPS[i + 1].cam.far - STEPS[i].cam.far) * u; }, onready: () => { if (at > .02 && !going) pose(at); } }) : null, thrifty = navigator.connection && navigator.connection.saveData;
+  if (flip && !thrifty) { const go = () => flip.load(false); if (document.readyState === 'complete') setTimeout(go, 300); else addEventListener('load', () => setTimeout(go, 300)); }
+  function film3(p, i, o) {
+    if (!flip || thrifty) return; if (p > .02) flip.load(!calm); const t = Math.max(0, Math.min(1, (p - i - .2) / .6)), n = CUM[i] + (calm ? Math.round(p - i) : t) * COUNT[i], turned = Math.abs(free.turn) + Math.abs(free.tilt) + Math.abs(free.far) / 4 > 1.5;
+    let a = p > .001 && flip.show(n, { far: o.far, sx: o.sx || 0, sy: o.sy || 0 }) ? 1 : 0; if (!i) a *= grabbed ? 0 : turned ? Math.max(0, Math.min(1, t * 2 - .5)) : 1; reel.style.opacity = a; clearTimeout(film3.wait); if (a === 1 && p > .2) film3.wait = setTimeout(() => v.rest(true), 260); else v.rest(false);   // the live one stops drawing only when it is fully covered
+  }
+  function grab(e) { if (!hands || grabbed || (e.type === 'wheel' && !e.ctrlKey)) return; grabbed = true; reel.style.opacity = 0; clearTimeout(film3.wait); v.rest(false); shot.classList.add('soft'); shot.style.opacity = 0; setTimeout(() => shot.classList.remove('soft'), 400); }
   if (v) for (const n of ['pointerdown', 'wheel']) $('look').addEventListener(n, grab, { passive: true });
   function pose(p) {
     const i = Math.min(N - 1, Math.floor(p)), u = calm ? Math.round(p - i) : smooth(Math.max(0, Math.min(1, (p - i - .2) / .6))), a = STEPS[i].cam, b = STEPS[i + 1].cam, o = {}; for (const k in a) o[k] = a[k] + (b[k] - a[k]) * u; if (phone.matches) { const k = i + u; o.sx = 0; o.far *= k > .5 && k < N - .5 ? .84 : 1; o.sy = Math.max(0, 1 - k) * (innerHeight < 800 ? .16 : .06); if (k < 1 && innerHeight < 800) o.far *= 1 + (innerHeight < 700 ? .34 : .14) * (1 - k); } else if (innerWidth < 1240) { const k = Math.min(1, (1240 - innerWidth) / 240); o.sx *= 1 + .16 * k; o.far *= 1 + .14 * k; }
     if (hands && base) { for (const k in free) free[k] = v.now[k] - base[k]; free.turn -= Math.round(free.turn / 360) * 360; } base = { turn: o.turn, tilt: o.tilt, far: o.far }; if (!i) for (const k in free) o[k] += free[k] * (1 - u); setHands(!i && !u); if (i) free.turn = free.tilt = free.far = 0;
-    if (!i) lay(o, p); else shot.style.opacity = 0; v.jump(o); const n = Math.round(i + u); if (n !== shown || !pose.once) { pose.once = true; for (const [q, e] of caps.entries()) { e.classList.toggle('on', q === n); e.style.setProperty('--way', q > n ? 1 : -1); } shown = n; v.light(STEPS[n].on || [], .95); $('skipfilm').classList.toggle('on', n > 0 && n < N); }
+    if (!i) lay(o, p); else shot.style.opacity = 0; v.jump(o); film3(p, i, o); const n = Math.round(i + u); if (n !== shown || !pose.once) { pose.once = true; for (const [q, e] of caps.entries()) { e.classList.toggle('on', q === n); e.style.setProperty('--way', q > n ? 1 : -1); } shown = n; v.light(STEPS[n].on || [], .95); $('skipfilm').classList.toggle('on', n > 0 && n < N); }
     $('along').firstElementChild.style.transform = `scaleY(${p / N})`; $('along').style.opacity = p > .3 && p < N - .1 ? 1 : 0;
   }
   function roll() { going = 0; const d = want - at; if (Math.abs(d) < .0015 || calm) at = want; else { at += d * .2; going = requestAnimationFrame(roll); } pose(at); }

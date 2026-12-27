@@ -51,11 +51,11 @@
     return geo;
   }
   // the two screens: corner, along x, along y (mm, lid at 125 degrees)
-  const SCREENS = { top: { o: [-54.9, 133.565, 87.913], u: [109.8, 0, 0], v: [0, -35.4, -50.6], w: 1280, h: 720, lid: true }, bottom: { o: [-35.5, 75, 13.14], u: [71, 0, 0], v: [0, -53.5, 0], w: 640, h: 480, lid: false } };
+  const SCREENS = { top: { o: [-54.9, 133.565, 87.913], u: [109.8, 0, 0], v: [0, -35.4, -50.6], w: 1280, h: 720, lid: true }, bottom: { o: [-35.04, 71.84, 13.14], u: [70.08, 0, 0], v: [0, -52.56, 0], w: 640, h: 480, lid: false } };
   const MOVES = { select: [0, 0, -.8], back: [0, 0, -.8], menu: [0, 0, -.8], start: [0, 0, -.8], a: [0, 0, -1.1], b: [0, 0, -1.1], x: [0, 0, -1.1], y: [0, 0, -1.1], l: [0, -.9, -.8], r: [0, -.9, -.8], l2: [0, -1.1, -.5], r2: [0, -1.1, -.5], volume: [.7, 0, 0], power: [.7, 0, 0] };
   // where every part flies when the console comes apart (mm). Parts of the lid: one number, out of the front of the lid.
-  const FLY = {}; for (const [ids, x, y, z] of [['a b x y dpad select back menu start', 0, 0, 66], ['bottom_glass', 0, 0, 52], ['screen_frame', 0, 0, 40], ['stick_left stick_right', 0, 0, 46], ['base hinge_low hinge_plugs click_springs click_pins', 0, 0, 24], ['volume power status_light', -26, 0, 24], ['l', -24, 16, 24], ['l2', -8, 26, 24], ['r', 24, 16, 24], ['r2', 8, 26, 24], ['stylus', 34, 0, 24],
-    ['small_screws', 0, 0, 14], ['switches', 0, 0, 9], ['button_board bar_plug abxy_board abxy_plug left_board right_board edge_switches edge_pins edge_plugs', 0, 0, 5], ['stick_sensors stick_cups nuts', 0, 0, -3], ['card_board card', 0, 0, -12], ['heat_screws', 0, 0, -8], ['heat_plate heat_pipe', 0, 0, -16], ['fan fins', 0, 0, -20], ['battery', 0, 0, -26], ['thermal_pad', 0, 0, -26], ['module module_frame chips', 0, 0, -36], ['heat_nuts', 0, 0, -44], ['battery_socket wifi motion jack shaker port_board usb_c hdmi', 0, 0, -50], ['board', 0, 0, -54], ['cable_low cable_plug', 0, 0, -8], ['cover dust_mesh', 0, 0, -78], ['heat_door', 0, 0, -90], ['feet leg_left leg_right leg_pins', 0, 0, -92], ['screws door_screws', 0, 0, -104]]) for (const id of ids.split(' ')) FLY[id] = [x, y, z];
+  const FLY = {}; for (const [ids, x, y, z] of [['a b x y dpad select back menu start', 0, 0, 66], ['bottom_glass', 0, 0, 52], ['screen_frame screen_tails', 0, 0, 40], ['stick_left stick_right', 0, 0, 46], ['base hinge_low hinge_plugs click_springs click_pins', 0, 0, 24], ['volume power status_light', -26, 0, 24], ['l', -24, 16, 24], ['l2', -8, 26, 24], ['r', 24, 16, 24], ['r2', 8, 26, 24], ['stylus', 34, 0, 24],
+    ['small_screws', 0, 0, 14], ['switches', 0, 0, 9], ['button_board bar_plug abxy_board abxy_plug left_board right_board edge_switches edge_pins edge_plugs', 0, 0, 5], ['stick_sensors stick_cups nuts', 0, 0, -3], ['card_board card', 0, 0, -12], ['heat_screws', 0, 0, -8], ['heat_plate heat_pipe', 0, 0, -16], ['fan fins', 0, 0, -20], ['battery', 0, 0, -26], ['thermal_pad', 0, 0, -26], ['module module_frame chips', 0, 0, -36], ['heat_nuts', 0, 0, -44], ['battery_socket wifi motion jack shaker port_board usb_c hdmi', 0, 0, -50], ['board', 0, 0, -54], ['cable_low cable_plug low_cable low_plugs', 0, 0, -8], ['cover dust_mesh', 0, 0, -78], ['heat_door', 0, 0, -90], ['feet leg_left leg_right leg_pins', 0, 0, -92], ['screws door_screws', 0, 0, -104]]) for (const id of ids.split(' ')) FLY[id] = [x, y, z];
   for (const [ids, k] of [['lid_screws', 46], ['lid_frame bumpers', 30], ['top_glass', 14], ['speakers speaker_cloth', 10], ['screen_board lid_board lid_plugs', 4], ['cable_top', 0], ['cable_cap lid_board_screws', 20], ['cap_screws', 34], ['lid_nuts hinge_high', 0], ['p_light', -10], ['lid', -24], ['p_window', -40]]) for (const id of ids.split(' ')) FLY[id] = [0, -.8194 * k, .5732 * k];
   // parts that see the lamp directly; the rest sits inside the see-through shell, where the light is spread
   const OUTER = new Set('bumpers lid base cover lid_frame a b x y dpad select back menu start l r l2 r2 volume power stick_left stick_right stylus top_glass bottom_glass leg_left leg_right feet screws lid_screws hinge_plugs p_window cable_cap cap_screws heat_door door_screws'.split(' '));
@@ -140,13 +140,14 @@
       return ID;
     }
     const on = (V, q) => { const o = []; for (let i = 0; i < 4; i++) o.push(V[i] * q[0] + V[4 + i] * q[1] + V[8 + i] * q[2] + V[12 + i] * q[3]); return o; };
-    let view = null, eye = [0, 0, 0], need = true, run = 0, last = 0, seen = true, dead = false;
+    let view = null, eye = [0, 0, 0], need = true, run = 0, last = 0, seen = true, dead = false, resting = false;
     function camera(w, h) {
       const T = now.turn * D, K = now.tilt * D, as = w / h, far = now.far * Math.max(1, 1.25 / as), dir = [Math.sin(T) * Math.cos(K), -Math.cos(T) * Math.cos(K), Math.sin(K)], ri = [Math.cos(T), Math.sin(T), 0], up = [-Math.sin(T) * Math.sin(K), Math.cos(T) * Math.sin(K), Math.cos(K)];
       eye = [now.x + dir[0] * far, now.y + dir[1] * far, now.z + dir[2] * far]; const dot = (a) => a[0] * eye[0] + a[1] * eye[1] + a[2] * eye[2], f = 1 / Math.tan(17 * D), n = 20, z = 2500, a = (z + n) / (n - z), b = 2 * z * n / (n - z);
       view = { m: [f / as * ri[0], f * up[0], a * dir[0], -dir[0], f / as * ri[1], f * up[1], a * dir[1], -dir[1], f / as * ri[2], f * up[2], a * dir[2], -dir[2], -f / as * dot(ri), -f * dot(up), -a * dot(dir) + b, dot(dir)], ri, up, dir, f, as }; for (let i = 0; i < 4; i++) { view.m[i * 4] += now.sx * view.m[i * 4 + 3]; view.m[i * 4 + 1] += now.sy * view.m[i * 4 + 3]; }
     }
     function draw() {
+      if (resting) return;   // something else covers it
       const r = Math.min(window.devicePixelRatio || 1, 2), w = Math.round(cv.clientWidth * r), h = Math.round(cv.clientHeight * r); if (!w || !h) return; if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
       const T0 = performance.now(); for (const k in screens) if (screens[k].dirty || !screens[k].mean) shineOf(screens[k], T0);
       shadows(); camera(w, h); gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -219,6 +220,7 @@
       now, goal, center(id) { const n = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; for (const b of bodies) if (b.id === id) { const T = where(b); for (let i = 0; i < b.pos.length; i += 9) { const q = on(T, [b.pos[i], b.pos[i + 1], b.pos[i + 2], 1]); for (let m = 0; m < 3; m++) { n[m] = Math.min(n[m], q[m]); n[m + 3] = Math.max(n[m + 3], q[m]); } } } return [0, 1, 2].map((m) => (n[m] + n[m + 3]) / 2); }, top: screens.top.ctx, bottom: screens.bottom.ctx, dirty() { screens.top.dirty = screens.bottom.dirty = true; ask(); },
       to(o) { o = Object.assign({}, o); if ('turn' in o) { while (o.turn - now.turn > 180) o.turn -= 360; while (o.turn - now.turn < -180) o.turn += 360; } Object.assign(goal, o); ask(); }, jump(o) { Object.assign(goal, o); Object.assign(now, o); ask(); },
       press(id, d) { const b = down[id] || (down[id] = { at: 0, v: 0, to: 0 }); b.to = d ? 1 : 0; ask(); }, stick(id, x, y) { if (sticks[id]) { sticks[id].gx = x; sticks[id].gy = y; ask(); } },
+      rest(on) { if (on === resting) return; resting = on; cv.style.visibility = on ? 'hidden' : ''; if (!on) { screens.top.dirty = screens.bottom.dirty = true; ask(); } },
       hands(on) { opt.press = opt.controls = on; if (!on) cv.style.cursor = ''; },   // may it be turned and pressed right now?
       light(ids, k = 1) { for (const v of bright.values()) v.to = 0; for (const id of ids || []) { const v = bright.get(id) || { at: 0 }; v.to = k; bright.set(id, v); } ask(); }, at, draw, parts: [...new Set(bodies.map((b) => b.id))]
     }; ask(); return api;
