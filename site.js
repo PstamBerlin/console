@@ -90,7 +90,7 @@
   }
   // the film itself is a flip book of rendered pictures (film.js); the live console is only under it
   const COUNT = [26, 15, 15, 15, 15, 15, 15, 15, 15, 15, 24, 16], CUM = COUNT.reduce((a, c) => a.concat(a[a.length - 1] + c), [0]), reel = $('reel'), along = (n) => { let i = 0; while (i < COUNT.length - 1 && n > CUM[i + 1]) i++; return [i, smooth(Math.max(0, Math.min(1, (n - CUM[i]) / COUNT[i])))]; };
-  const flip = v && window.ConsoleFilm ? ConsoleFilm(reel, { ready: +(reel.dataset.ready || 1e9), count: COUNT, dir: 'film', far: (n) => { const [i, u] = along(n); return STEPS[i].cam.far + (STEPS[i + 1].cam.far - STEPS[i].cam.far) * u; }, onready: () => { if (at > .02 && !going) pose(at); } }) : null, thrifty = navigator.connection && navigator.connection.saveData;
+  const flip = v && window.ConsoleFilm ? ConsoleFilm(reel, { ready: +(reel.dataset.ready || 1e9), count: COUNT, dir: 'film', cam: (n) => { const [i, u] = along(n), a = STEPS[i].cam, b = STEPS[i + 1].cam, o = {}; for (const k in a) o[k] = a[k] + (b[k] - a[k]) * u; return o; }, onready: () => { if (at > .02 && !going) pose(at); } }) : null, thrifty = navigator.connection && navigator.connection.saveData;
   if (flip && !thrifty) { const go = () => flip.load(false); if (document.readyState === 'complete') setTimeout(go, 300); else addEventListener('load', () => setTimeout(go, 300)); }
   // the pictures are see-through like the console, so the live one has to be gone while a picture is on top
   const look = $('look'), first = shot.querySelector('img'), put = (e, k) => { k = +k.toFixed(3); const was = put[e.id]; if (was === k) return; put[e.id] = k; e.style.transitionTimingFunction = was === undefined || k > was ? 'ease-out' : 'ease-in'; e.style.opacity = k; };
