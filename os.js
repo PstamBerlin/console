@@ -9,7 +9,7 @@
     { en: 'Ocean', de: 'Meer', a: '#041430', b: '#0A3266', c: '#1467A8', g1: '94,214,240', g2: '99,102,241' },
     { en: 'Sunset', de: 'Abendrot', a: '#2A0A2E', b: '#6B1B4F', c: '#C2415E', g1: '251,170,110', g2: '236,72,153' },
     { en: 'Forest', de: 'Wald', a: '#04211F', b: '#0B4540', c: '#1B7F68', g1: '110,231,183', g2: '129,140,248' }];
-  const keep = { get(k, d) { try { const v = localStorage.getItem('console-' + k); return v === null ? d : JSON.parse(v); } catch (_) { return d; } }, set(k, v) { try { localStorage.setItem('console-' + k, JSON.stringify(v)); } catch (_) { /* private window */ } } };
+  const keep = { get(k, d) { try { let v = localStorage.getItem('console-' + k); if (v === null) return d; v = JSON.parse(v); if (typeof v !== typeof d) return d; if (typeof d !== 'number') return v; const [lo, hi] = { bright: [1, 5], look: [0, 3] }[k] || [0, 999999]; return Number.isInteger(v) && v >= lo && v <= hi ? v : d; } catch (_) { return d; } }, set(k, v) { try { localStorage.setItem('console-' + k, JSON.stringify(v)); } catch (_) { /* private window */ } } };
   const set = { look: keep.get('look', 0) % 4, bright: keep.get('bright', 5), clicks: keep.get('clicks', true) };   // one set of settings for both consoles on the page
 
   window.AuroraOS = function (o) {
@@ -149,7 +149,7 @@
         if (note && t < note.t) { glass(T, 340, 580, 600, 104, 40, .86); text(T, L(note.en, note.de), 640, note.level === undefined ? 645 : 630, 36, '#fff', 'center', TXT, 700); if (note.level !== undefined) { rr(T, 440, 650, 400, 12, 6); T.fillStyle = 'rgba(255,255,255,.25)'; T.fill(); rr(T, 440, 650, 400 * note.level, 12, 6); T.fillStyle = BUTTER; T.fill(); } }
         const b = (5 - set.bright) * .15; if (b) for (const [g, w, h] of [[T, 1280, 720], [B, 640, 480]]) { g.fillStyle = 'rgba(0,0,0,' + b + ')'; g.fillRect(0, 0, w, h); }
       }
-      o.dirty(); const idle = app && app.id === 'drop' && app.mode !== 'play' && !app.bits.length; if (awake && (state === 'boot' || (app.live && !idle) || t < until || Object.values(held).some(Boolean) || pad.x || pad.y)) raf = requestAnimationFrame(frame);
+      o.dirty(); const idle = app && app.id === 'drop' && app.mode !== 'play' && !app.bits.length; if (!raf && awake && (state === 'boot' || (app.live && !idle) || t < until || Object.values(held).some(Boolean) || pad.x || pad.y)) raf = requestAnimationFrame(frame);
     }
     const api = {
       get on() { return state === 'on' || state === 'boot'; }, get state() { return state; }, get app() { return app && app.id; }, get game() { return APPS.drop; }, settings: set,

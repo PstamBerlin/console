@@ -38,7 +38,7 @@
   const KIND = { a: 'face', b: 'face', x: 'face', y: 'face', up: 'cross', down: 'cross', left: 'cross', right: 'cross', select: 'small', back: 'small', menu: 'small', start: 'small', volume: 'small', power: 'small', l: 'big', r: 'big', l2: 'big', r2: 'big' };
   const SIDE = { a: .45, b: .4, x: .4, y: .35, up: -.4, down: -.4, left: -.45, right: -.35, l: -.5, l2: -.4, r: .5, r2: .4, select: -.2, back: -.08, menu: .08, start: .2, volume: -.5, power: -.5 };
   window.Clicks = function () {
-    const store = {}; let wind = null, was = null, lastTick = 0;
+    const store = {}; let wind = null, was = {}, lastTick = 0;
     const s = { ac: null, out: null, live: false,
       on(yes) {
         if (yes && !s.ac) {
@@ -49,7 +49,7 @@
           const m = ac.sampleRate * 2, w = ac.createBuffer(1, m, ac.sampleRate), d = w.getChannelData(0); for (let i = 0; i < m; i++) d[i] = Math.random() * 2 - 1;
           const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); src.buffer = w; src.loop = true; f.type = 'bandpass'; f.Q.value = .8; f.frequency.value = 500; g.gain.value = 0; src.connect(f); f.connect(g); g.connect(s.dry); src.start(); wind = { f, g };
         }
-        if (s.ac) { if (yes) s.ac.resume(); else if (wind) wind.g.gain.value = 0; } s.live = !!yes && !!s.ac; was = null; return s.live;
+        if (s.ac) { if (yes) s.ac.resume(); else if (wind) wind.g.gain.value = 0; } s.live = !!yes && !!s.ac; was = {}; return s.live;
       },
       play(name, loud, side, speed, wait) {
         if (!s.live) return; const ac = s.ac, all = store[name] || (store[name] = []); let b;
@@ -58,12 +58,12 @@
         if (ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = side || 0; g.connect(p); p.connect(s.dry); } else g.connect(s.dry); q.start(ac.currentTime + (wait || 0));
       },
       press(id) { s.play(KIND[id] || 'soft', 1.1, SIDE[id]); }, release(id) { const k = KIND[id]; if (k) s.play(k + 'Up', .32, SIDE[id]); }, tap() { s.play('tap', .35); },
-      follow(n) {
-        const p = was; was = { lid: n.lid, explode: n.explode, stylus: n.stylus, legs: n.legs, t: performance.now() }; if (!s.live || !p) return; const dt = Math.max(8, was.t - p.t) / 1000;
+      follow(n, who = 0) {
+        const p = was[who]; const q = was[who] = { lid: n.lid, explode: n.explode, stylus: n.stylus, legs: n.legs, t: performance.now() }; if (!s.live || !p) return; const dt = Math.max(8, q.t - p.t) / 1000;
         if (n.lid > 1.5 !== p.lid > 1.5) s.play(n.lid > 1.5 ? 'snap' : 'thump', n.lid > 1.5 ? .5 : 1);                         // opens, shuts
         else if ((n.lid - 121) * (p.lid - 121) < 0) s.play('clack', .7);                                                      // the hinge finds its place
         else if (Math.floor(n.lid / 9) !== Math.floor(p.lid / 9)) s.play('soft', .07, 0, 1.6);
-        const e = Math.floor(n.explode * 26), o = Math.floor(p.explode * 26), out = n.explode > p.explode; if (e !== o && was.t - lastTick > 18) { lastTick = was.t; s.play(out ? 'tick' : 'snap', out ? .3 : .34, Math.random() * 1.2 - .6, out ? .8 + n.explode * .5 : 1.25 - n.explode * .4); }
+        const e = Math.floor(n.explode * 26), o = Math.floor(p.explode * 26), out = n.explode > p.explode; if (e !== o && q.t - lastTick > 18) { lastTick = q.t; s.play(out ? 'tick' : 'snap', out ? .3 : .34, Math.random() * 1.2 - .6, out ? .8 + n.explode * .5 : 1.25 - n.explode * .4); }
         if (n.explode < .004 && p.explode >= .004) s.play('clack', .85);
         for (const k of ['stylus', 'legs']) { if (n[k] > .04 !== p[k] > .04) s.play('snap', .5, k === 'stylus' ? .5 : 0, 1.2); else if (n[k] > .96 && p[k] <= .96) s.play('tick', .4, k === 'stylus' ? .6 : 0, .8); }
         const fast = Math.min(1, Math.abs(n.explode - p.explode) / dt * .55 + Math.abs(n.lid - p.lid) / dt * .0008), t = s.ac.currentTime; wind.g.gain.setTargetAtTime(fast * .16, t, .05); wind.g.gain.setTargetAtTime(0, t + .09, .09); wind.f.frequency.setTargetAtTime(280 + fast * 900, t, .08);

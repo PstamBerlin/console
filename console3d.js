@@ -212,7 +212,7 @@
     // a finger on a button, a stick or the lower screen plays; anywhere else it may still scroll the page
     cv.addEventListener('touchstart', (e) => { for (const o of P.values()) if (o.what !== 'turn') { e.preventDefault(); break; } }, { passive: false });
     const up = (e) => { const o = P.get(e.pointerId); if (!o) return; P.delete(e.pointerId); pinch = 0; if (o.what === 'key') { api.press(o.id, false); say('onpress', o.id, false); } else if (o.what === 'touch') say('ontouch', -1, -1, 'up'); else if (o.what === 'stick') { api.stick(o.id, 0, 0); say('onstick', o.id, 0, 0); } };
-    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('lostpointercapture', up);
     cv.addEventListener('wheel', (e) => { if (!opt.controls || !(e.ctrlKey || opt.page === 'none')) return; e.preventDefault(); goal.far = Math.max(130, Math.min(600, goal.far * Math.exp(e.deltaY * .002))); ask(); }, { passive: false });
     new ResizeObserver(ask).observe(cv); if ('IntersectionObserver' in window) new IntersectionObserver((en) => { seen = en[en.length - 1].isIntersecting; if (seen) ask(); }).observe(cv);
     document.addEventListener('visibilitychange', () => { last = 0; ask(); }); cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); dead = true; say('onlost'); });

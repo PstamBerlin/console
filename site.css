@@ -79,3 +79,5 @@ footer{padding:70px var(--edge) 50px;color:rgba(255,255,255,.88);font-weight:600
 @media (prefers-reduced-motion:reduce){.lean.back,.folds summary::after{transition:none}}
 @media (max-width:359px){.cross,.face{grid-template:repeat(3,44px)/repeat(3,44px)}.pad{gap:8px}}
 .first h1{font-size:clamp(36px,4.1vw,64px)}.bar nav a{white-space:nowrap}@media (max-width:900px){.first h1{font-size:40px}}@media (max-width:379px){.first h1{font-size:34px}.bar nav a{padding:0 3px;font-size:14px}}
+/* sections further down wait see-through, not hidden: Tab and screen readers must find them (28 Dec) */
+html.js .sp-panel:not(.in){visibility:visible;opacity:0}

@@ -21,7 +21,7 @@
   $('go').onclick = () => { if (!playing) { start(); return; } if (!os.on && !lidOpen) setLid(125, true); else os.power(); };
   const toPlay = () => { $('play').scrollIntoView({ block: 'start' }); start(); (flat ? $('flat') : $('sim')).focus({ preventScroll: true }); };
   $('try').onclick = $('skipfilm').onclick = toPlay;
-  $('lid').oninput = (e) => setLid(e.target.value);
+  $('lid').oninput = (e) => { if (!playing && +e.target.value > 25) { playing = true; if (c) c.to(Object.assign({}, PLAY(), { lid: +e.target.value })); } setLid(e.target.value); label(); };
   $('ghost').onclick = () => { const on = $('ghost').getAttribute('aria-pressed') !== 'true'; $('ghost').setAttribute('aria-pressed', on); if (flat && on) setFlat(false); c.to({ ghost: on ? 1 : 0 }); };
   const speakers = [...document.querySelectorAll('.snd')], paintSound = () => { for (const b of speakers) { b.setAttribute('aria-pressed', clicks.live); b.innerHTML = clicks.live ? both('Sound is on', 'Ton ist an') : both('Turn on sound', 'Ton anmachen'); } };
   for (const b of speakers) b.onclick = () => { os.sound(!clicks.live); if (fos) fos.sound(clicks.live, true); paintSound(); if (clicks.live) clicks.play('clack', .8); os.redraw(); };
@@ -71,7 +71,7 @@
   const caps = [document.querySelector('.cap.first'), ...$('caps').children], N = STEPS.length - 1, film = $('film'), pin = $('pin');
   // at the start of the film the console is a real one: drag it to turn it, press its buttons. The way it was turned melts away while the film begins
   let hands = false, used = false, base = null; const free = { turn: 0, tilt: 0, far: 0 }, play = (f) => (...a) => { if (!used) { used = true; fos.visible(true); } f(...a); };
-  const v = Console3D($('look'), Object.assign({ press: false, controls: false, onmove: (n) => clicks.follow(n), onpress: play((id, d) => fos.key(id, d)), ontouch: play((x, y, p) => { if (p === 'down') clicks.tap(); fos.touch(x, y, p); }), onstick: play((id, x, y) => fos.stick(id, x, y)) }, { turn: -28, tilt: 28, far: 345, x: 0, y: 62, z: 27, sx: .3 })); let fos = null, at = 0, want = 0, going = 0, shown = 0;
+  const v = Console3D($('look'), Object.assign({ press: false, controls: false, onmove: (n) => clicks.follow(n, 1), onpress: play((id, d) => fos.key(id, d)), ontouch: play((x, y, p) => { if (p === 'down') clicks.tap(); fos.touch(x, y, p); }), onstick: play((id, x, y) => fos.stick(id, x, y)) }, { turn: -28, tilt: 28, far: 345, x: 0, y: 62, z: 27, sx: .3 })); let fos = null, at = 0, want = 0, going = 0, shown = 0;
   // nobody plays yet: the top screen shows the same start picture as the studio pictures, so nothing jumps when they change places
   const logo = new Image(); logo.onload = () => greet(); let asleep = false; function greet() { if (asleep && !used && !grabbed && logo.naturalWidth) { v.top.drawImage(logo, 0, 0, v.top.canvas.width, v.top.canvas.height); v.dirty(); } } if (v && !matchMedia('(prefers-reduced-data: reduce)').matches) logo.src = 'pictures/start.webp';
   const rest = () => setTimeout(() => { if (!used) { fos.visible(false); asleep = true; greet(); } }, 900);
