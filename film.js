@@ -10,7 +10,7 @@
     let set = '', blobs = new Map(), maps = new Map(), queue = [], busy = 0, full = false, bad = 0, at = 0, view = null, drawn = '', still = 0, rest = 0, tick = 0, open = 0, before = 0, pace = 16, weak = false, fine = new Set(), way = 1, fast = 0;   // pace = how long a step takes here (ms); weak = this computer is too slow: one picture instead of two, fewer dots
       // still: 0 = two pictures mixed, 1 = only the nearer one, sharp
     const stops = [0]; for (const c of count) stops.push(stops[stops.length - 1] + c);
-    const KEEP = 16, REACH = 70, name = (n) => `${dir}/${set}/${String(n).padStart(3, '0')}.webp?v=3`;   // REACH = the finest pictures are only fetched this near to where you are
+    const KEEP = 16, REACH = 70, name = (n) => `${dir}/${set}/${String(n).padStart(3, '0')}.webp?v=4`;   // REACH = the finest pictures are only fetched this near to where you are
     // what to fetch: every 8th picture first, then the ones right in front of you, then every 4th, then the rest that is near
     function plan() { const has = new Set(blobs.keys()), end = Math.min(last, ready), add = (n) => { if (!has.has(n)) { has.add(n); queue.push(n); } }; queue = []; for (const n of stops) add(n); for (let n = 0; n <= end; n += 8) add(n); if (!full) for (let n = 0; n < 24 && n <= end; n++) add(n); fine = new Set(); if (full) for (let n = 0; n <= end; n++) if (!has.has(n)) fine.add(n); }
     function next() {
