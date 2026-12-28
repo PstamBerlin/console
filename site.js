@@ -1,4 +1,4 @@
-/* site.js: joins the page, the 3D console (console3d.js) and the little Aurora OS (os.js). */
+/* site.js: joins the page, the 3D console (console3d.js) and the little Starlight (os.js). */
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id), root = document.documentElement, lang = () => root.lang, t = (en, de) => (lang() === 'de' ? de : en), both = (en, de) => `<span class="en" lang="en">${en}</span><span class="de" lang="de">${de}</span>`;
@@ -11,7 +11,7 @@
   let os = null, playing = false, flat = false, lidOpen = false;
   const c = Console3D($('sim'), Object.assign({ page: 'pan-y', onpress: (id, d) => os.key(id, d), ontouch: (x, y, p) => { if (p === 'down') clicks.tap(); os.touch(x, y, p); }, onmove: (n) => clicks.follow(n), onstick: (id, x, y) => os.stick(id, x, y), onlost: () => setFlat(true) }, SHUT));
   const mk = (w, h) => { const e = document.createElement('canvas'); e.width = w; e.height = h; return e.getContext('2d'); }, top = c ? c.top : mk(1280, 720), bottom = c ? c.bottom : mk(640, 480);
-  os = AuroraOS({ top, bottom, lang, clicks, calm, dirty: () => { if (c && !flat) c.dirty(); }, buzz: (ms) => { if (navigator.vibrate && playing) navigator.vibrate(ms); },
+  os = StarlightOS({ top, bottom, lang, clicks, calm, dirty: () => { if (c && !flat) c.dirty(); }, buzz: (ms) => { if (navigator.vibrate && playing) navigator.vibrate(ms); },
     onapp: (id) => { const n = { home: ['Home screen', 'Startbildschirm'], drop: ['Hinge Drop is open', 'Hinge Drop ist offen'], draw: ['Draw is open', 'Malen ist offen'], beats: ['Beats is open', 'Beats ist offen'], set: ['Settings are open', 'Einstellungen sind offen'] }[id]; if (playing) say(n[0], n[1]); },
     onstate: () => label() });
   function label() { $('go').innerHTML = !playing ? both('Turn it on', 'Einschalten') : os.on ? both('Put it to sleep', 'Schlafen legen') : both('Wake it up', 'Aufwecken'); }
@@ -77,7 +77,7 @@
   const rest = () => setTimeout(() => { if (!used) { fos.visible(false); asleep = true; greet(); } }, 900);
   function setHands(on) { if (on === hands) return; hands = on; v.hands(on); if (!on) { v.to({ stylus: 0 }); fos.letGo(); if (used) { used = false; if (fos.on) { fos.visible(false); greet(); } else { fos.power(true); rest(); } } } }
   if (v) {
-    fos = AuroraOS({ top: v.top, bottom: v.bottom, lang, clicks, calm, dirty: () => v.dirty(), buzz: (ms) => { if (navigator.vibrate) navigator.vibrate(ms); }, onapp() { if (!used) rest(); }, onstate(s) { if (s === 'on') rest(); } }); fos.power(true);
+    fos = StarlightOS({ top: v.top, bottom: v.bottom, lang, clicks, calm, dirty: () => v.dirty(), buzz: (ms) => { if (navigator.vibrate) navigator.vibrate(ms); }, onapp() { if (!used) rest(); }, onstate(s) { if (s === 'on') rest(); } }); fos.power(true);
     v.jump({ explode: 1 }); for (const s of STEPS) { const k = s.cam; if (!k.at) { const m = s.on.map((id) => v.center(id)).filter((q) => q.every(Number.isFinite)), lo = [0, 1, 2].map((i) => Math.min(...m.map((q) => q[i]))), hi = [0, 1, 2].map((i) => Math.max(...m.map((q) => q[i]))); k.at = lo.map((q, i) => (q + hi[i]) / 2); Object.assign(k, FAR); } [k.x, k.y, k.z] = k.at; delete k.at; } v.jump({ explode: 0 });
   }
   const smooth = (u) => u * u * (3 - 2 * u);
@@ -116,7 +116,7 @@
   const SHOTS = [['open', 'The open console, seen from the front', 'Die offene Konsole von vorn'], ['closed', 'The closed console with the P on the lid', 'Die geschlossene Konsole mit dem P auf dem Deckel'], ['behind', 'The console from behind, with shoulder buttons and sockets', 'Die Konsole von hinten mit Schultertasten und Buchsen'], ['buttons', 'The buttons and the right stick close up', 'Die Knöpfe und der rechte Stick von Nahem']];
   $('shots').innerHTML = SHOTS.map(([f, en, de]) => `<img class="sp-arrive" src="pictures/${f}.webp" width="1080" height="1080" loading="lazy" data-en="${en}" data-de="${de}">`).join('');
   const SPECS = [[['Play', 'Spielen'], [['Top', 'Oben', '5 inch, 1280 x 720', '5 Zoll, 1280 x 720'], ['Bottom', 'Unten', '3.5 inch, 640 x 480, touch', '3,5 Zoll, 640 x 480, Touch'], ['Sticks', 'Sticks', 'Two, with magnets (TMR)', 'Zwei, mit Magneten (TMR)'], ['Feeling', 'Gefühl', 'Vibration, motion sensor', 'Vibration, Bewegungssensor'], ['Sound', 'Ton', 'Two speakers, headphone socket, microphone', 'Zwei Lautsprecher, Kopfhörerbuchse, Mikrofon']]],
-    [['Inside', 'Innen'], [['Computer', 'Computer', 'Radxa CM5, RK3588S2', 'Radxa CM5, RK3588S2'], ['Cores', 'Kerne', '8', '8'], ['Memory', 'Speicher', '4\u00a0GB, plus 32\u00a0GB storage', '4\u00a0GB, dazu 32\u00a0GB Platz'], ['Card', 'Karte', 'microSD', 'microSD'], ['Cooling', 'Kühlung', 'Fan and copper heat pipe', 'Lüfter und Kupferrohr'], ['System', 'System', 'Aurora OS, our version of BananaOS', 'Aurora OS, unsere Version von BananaOS']]],
+    [['Inside', 'Innen'], [['Computer', 'Computer', 'Radxa CM5, RK3588S2', 'Radxa CM5, RK3588S2'], ['Cores', 'Kerne', '8', '8'], ['Memory', 'Speicher', '4\u00a0GB, plus 32\u00a0GB storage', '4\u00a0GB, dazu 32\u00a0GB Platz'], ['Card', 'Karte', 'microSD', 'microSD'], ['Cooling', 'Kühlung', 'Fan and copper heat pipe', 'Lüfter und Kupferrohr'], ['System', 'System', 'Starlight, our version of BananaOS', 'Starlight, unsere Version von BananaOS']]],
     [['Outside', 'Außen'], [['Size', 'Größe', '167 x 96 x 26.5\u00a0mm, closed', '167 x 96 x 26,5\u00a0mm, zu'], ['Weight', 'Gewicht', 'About 420 g in the model', 'Etwa 420 g im Modell'], ['Legs', 'Beine', 'Two, fold out at the back', 'Zwei, klappen hinten aus'], ['Sockets', 'Anschlüsse', 'USB-C, micro HDMI, headphones', 'USB-C, Micro-HDMI, Kopfhörer'], ['Shell', 'Gehäuse', 'See-through purple resin', 'Durchsichtiges lila Harz'], ['Battery', 'Akku', '4200 mAh', '4200 mAh'], ['Charging', 'Laden', 'USB-C, planned up to 18\u00a0W', 'USB-C, geplant bis 18\u00a0W'], ['Wireless', 'Funk', 'Wi-Fi, Bluetooth 5.2', 'WLAN, Bluetooth 5.2']]]];
   $('specs').innerHTML = SPECS.map(([h, r]) => `<div class="card sp-drip"><h3>${both(...h)}</h3><dl>${r.map(([a, b, x, y]) => `<div><dt>${a === b ? a : both(a, b)}</dt><dd>${x === y ? x : both(x, y)}</dd></div>`).join('')}</dl></div>`).join('');
   const fold = (head, body, open) => `<details${open ? ' open' : ''}><summary>${head}</summary><div class="in">${body}</div></details>`, two = (a) => a[0] === a[1] ? a[0] : both(...a);

@@ -1,4 +1,4 @@
-/* os.js: the small Aurora OS that runs on the two screens of the simulator. It only draws on two canvases and
+/* os.js: the small Starlight that runs on the two screens of the simulator. It only draws on two canvases and
    listens to key(), stick() and touch(), so it works on the 3D console and on the flat screens alike.
    top: 1280 x 720 (109.8 mm wide), bottom: 640 x 480 (71 mm wide). */
 (function () {
@@ -12,7 +12,7 @@
   const keep = { get(k, d) { try { let v = localStorage.getItem('console-' + k); if (v === null) return d; v = JSON.parse(v); if (typeof v !== typeof d) return d; if (typeof d !== 'number') return v; const [lo, hi] = { bright: [1, 5], look: [0, 3] }[k] || [0, 999999]; return Number.isInteger(v) && v >= lo && v <= hi ? v : d; } catch (_) { return d; } }, set(k, v) { try { localStorage.setItem('console-' + k, JSON.stringify(v)); } catch (_) { /* private window */ } } };
   const set = { look: keep.get('look', 0) % 4, bright: keep.get('bright', 5), clicks: keep.get('clicks', true) };   // one set of settings for both consoles on the page
 
-  window.AuroraOS = function (o) {
+  window.StarlightOS = function (o) {
     const T = o.top, B = o.bottom, L = (en, de) => (o.lang() === 'de' ? de : en), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
     let state = 'off', since = 0, until = 0, raf = 0, last = 0, app = null, awake = true, note = null, ink = 0;
     const held = {}, pad = { x: 0, y: 0 };
@@ -58,7 +58,7 @@
         draw() {
           wall(T, 1280, 720); wall(B, 640, 480, .7); const d = new Date(), a = LIST[pick], de = o.lang() === 'de';
           text(T, d.toLocaleTimeString(de ? 'de-DE' : 'en-GB', { hour: '2-digit', minute: '2-digit' }), 74, 236, 150, '#fff', 'left', DISP, 700);
-          text(T, d.toLocaleDateString(de ? 'de-DE' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' }), 82, 304, 40, 'rgba(255,255,255,.85)'); text(T, 'Aurora OS', 1206, 92, 32, 'rgba(255,255,255,.85)', 'right', DISP, 500);
+          text(T, d.toLocaleDateString(de ? 'de-DE' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' }), 82, 304, 40, 'rgba(255,255,255,.85)'); text(T, 'Starlight', 1206, 92, 32, 'rgba(255,255,255,.85)', 'right', DISP, 500);
           glass(T, 64, 392, 1152, 264, 40); rr(T, 100, 428, 192, 192, 44); T.fillStyle = 'rgba(255,255,255,.12)'; T.fill(); ICON[a.id](T, 196, 524, 200);
           text(T, a[o.lang()], 336, 490, 50, '#fff', 'left', DISP, 600); lines(T, L(a.aen, a.ade), 336, 544, 830, 32, 42, 'rgba(255,255,255,.88)');
           LIST.forEach((q, i) => { const t = tile(i); glass(B, t.x, t.y, t.w, t.h, 28, .5); ICON[q.id](B, t.x + t.w / 2, t.y + 76, 132); text(B, q[o.lang()], t.x + t.w / 2, t.y + 170, 23, '#fff', 'center', DISP, 500); });
@@ -125,7 +125,7 @@
         key(id) { if (id === 'up') this.row = (this.row + 3) % 4; if (id === 'down') this.row = (this.row + 1) % 4; if (id === 'left') this.change(this.row, -1); if (id === 'right' || id === 'a') this.change(this.row, this.row === 0 && id === 'a' && set.bright === 5 ? -4 : 1); },
         touch(x, y, p) { if (p === 'up') return; const r = clamp((y - 16) / 114 | 0, 0, 3); if (r === 0 && x > 290) { this.row = 0; set.bright = clamp(Math.round((x - 300) / 72) + 1, 1, 5); keep.set('bright', set.bright); return; } if (p !== 'down') return; this.row = r; if (r === 1 && x > 290) { set.look = clamp((x - 296) / 80 | 0, 0, 3); keep.set('look', set.look); blip(); } else if (r === 2) this.change(2, 1); },
         draw() {
-          wall(T, 1280, 720); wall(B, 640, 480, .7); const rows = [[L('Brightness', 'Helligkeit'), L('How bright both screens are.', 'Wie hell beide Bildschirme sind.')], [L('Colour', 'Farbe'), LOOKS[set.look][o.lang()]], [L('Key clicks', 'Tastenklicks'), L('A small click when you press a button. Needs the sound.', 'Ein kleiner Klick bei jedem Knopf. Braucht den Ton.')], [L('About', 'Über'), L('Aurora OS is Peter\'s own version of BananaOS. This is a simulation in your browser. The real console is not built yet.', 'Aurora OS ist Peters eigene Version von BananaOS. Das hier ist eine Simulation im Browser. Die echte Konsole ist noch nicht gebaut.')]];
+          wall(T, 1280, 720); wall(B, 640, 480, .7); const rows = [[L('Brightness', 'Helligkeit'), L('How bright both screens are.', 'Wie hell beide Bildschirme sind.')], [L('Colour', 'Farbe'), LOOKS[set.look][o.lang()]], [L('Key clicks', 'Tastenklicks'), L('A small click when you press a button. Needs the sound.', 'Ein kleiner Klick bei jedem Knopf. Braucht den Ton.')], [L('About', 'Über'), L('Starlight is Peter\'s own version of BananaOS. This is a simulation in your browser. The real console is not built yet.', 'Starlight ist Peters eigene Version von BananaOS. Das hier ist eine Simulation im Browser. Die echte Konsole ist noch nicht gebaut.')]];
           text(T, L('Settings', 'Einstellungen'), 74, 150, 72, '#fff', 'left', DISP, 700); glass(T, 64, 230, 1152, 400, 40); text(T, rows[this.row][0], 120, 336, 54, BUTTER, 'left', DISP, 600); lines(T, rows[this.row][1], 120, 416, 1030, 42, 58, '#fff');
           rows.forEach((r, i) => { const y = 16 + i * 114; glass(B, 16, y, 608, 102, 24, .52); if (i === this.row) { rr(B, 16, y, 608, 102, 24); B.lineWidth = 5; B.strokeStyle = BUTTER; B.stroke(); } text(B, r[0], 44, y + 61, 27, '#fff', 'left', TXT, 700); });
           rr(B, 300, 55, 288, 24, 12); B.fillStyle = 'rgba(255,255,255,.2)'; B.fill(); rr(B, 300, 55, 288 * set.bright / 5, 24, 12); B.fillStyle = BUTTER; B.fill(); LOOKS.forEach((l, i) => { B.beginPath(); B.arc(336 + i * 80, 181, 26, 0, 7); B.fillStyle = l.c; B.fill(); B.lineWidth = i === set.look ? 6 : 2; B.strokeStyle = i === set.look ? BUTTER : 'rgba(255,255,255,.5)'; B.stroke(); });
@@ -142,7 +142,7 @@
     function frame(t) {
       raf = 0; const dt = last ? Math.min(50, t - last) : 16; last = t; if (state === 'off' || state === 'sleep') { dark(); return; }
       if (state === 'boot') {
-        const k = clamp((t - since) / 1500, 0, 1), e = 1 - Math.pow(1 - k, 3); dark(); T.globalAlpha = B.globalAlpha = e; wall(T, 1280, 720); wall(B, 640, 480); T.globalAlpha = B.globalAlpha = 1; T.globalAlpha = clamp(k * 2 - .3, 0, 1); text(T, 'Aurora OS', 640, 390 + (1 - e) * 30, 104, '#fff', 'center', DISP, 700); T.globalAlpha = 1; rr(B, 180, 232, 280, 14, 7); B.fillStyle = 'rgba(255,255,255,.25)'; B.fill(); rr(B, 180, 232, Math.max(14, 280 * e), 14, 7); B.fillStyle = BUTTER; B.fill();
+        const k = clamp((t - since) / 1500, 0, 1), e = 1 - Math.pow(1 - k, 3); dark(); T.globalAlpha = B.globalAlpha = e; wall(T, 1280, 720); wall(B, 640, 480); T.globalAlpha = B.globalAlpha = 1; T.globalAlpha = clamp(k * 2 - .3, 0, 1); text(T, 'Starlight', 640, 390 + (1 - e) * 30, 104, '#fff', 'center', DISP, 700); T.globalAlpha = 1; rr(B, 180, 232, 280, 14, 7); B.fillStyle = 'rgba(255,255,255,.25)'; B.fill(); rr(B, 180, 232, Math.max(14, 280 * e), 14, 7); B.fillStyle = BUTTER; B.fill();
         if (k >= 1) { state = 'on'; open('home'); }
       } else {
         if (app.step) app.step(dt); app.draw(); if (ink > 0) { ink = Math.max(0, ink - dt / 220); for (const [g, w, h] of [[T, 1280, 720], [B, 640, 480]]) { g.fillStyle = 'rgba(10,4,28,' + ink * .85 + ')'; g.fillRect(0, 0, w, h); } }
