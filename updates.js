@@ -8,6 +8,15 @@
 window.UPDATES = [
   {
     date: '2026-12-28',
+    title: { en: 'A small camera with a big ring', de: 'Eine kleine Kamera mit großem Ring' },
+    text: {
+      en: 'We left the camera out before, but now a very small one is planned after all. It sits on the back of the lid, behind a big metal ring with real glass on top. The camera itself is tiny, the ring only makes it look big. We have not chosen the exact camera yet, and the board for it still needs work. The 3D model on this page does not show it yet, the picture does. Nothing is built yet.',
+      de: 'Bisher hatten wir die Kamera weggelassen, jetzt ist doch eine ganz kleine geplant. Sie sitzt hinten am Deckel, hinter einem großen Metallring mit echtem Glas darauf. Die Kamera selbst ist winzig, nur der Ring lässt sie groß aussehen. Welche Kamera es genau wird, steht noch nicht fest, und an der Platine dafür fehlt noch etwas. Das 3D-Modell auf dieser Seite zeigt sie noch nicht, das Bild schon. Gebaut ist noch nichts.'
+    },
+    picture: { file: 'camera.webp', en: 'The closed see-through purple console from above, with a round black camera in a metal ring on the lid', de: 'Die geschlossene durchsichtig lila Konsole von oben, mit einer runden schwarzen Kamera in einem Metallring auf dem Deckel' }
+  },
+  {
+    date: '2026-12-28',
     title: { en: 'Corners you can swap', de: 'Ecken zum Tauschen' },
     text: {
       en: 'The four front corners come off now, with one screw each. Normally they are see-through purple like the rest. On the two lower ones you can put something else: a loop for a strap, a corner with studs that building bricks should fit on, or a block that you turn into your own idea. If a corner breaks or gets scratched, we only print that one again. The bottom has little bumps between the fan holes now, so your fingers should not block the air, and the feet are a bit higher. The big main board is started too: 172 of its 185 wires are drawn. The last 13 do not fit yet, so we are trying eight layers of copper instead of six. All of it only exists on the computer. Nothing is built yet.',
