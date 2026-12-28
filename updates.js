@@ -7,6 +7,15 @@
    Keep the commas between the blocks, and use ' only as \' inside the text. */
 window.UPDATES = [
   {
+    date: '2026-12-28',
+    title: { en: 'Corners you can swap', de: 'Ecken zum Tauschen' },
+    text: {
+      en: 'The four front corners come off now, with one screw each. Normally they are see-through purple like the rest. On the two lower ones you can put something else: a loop for a strap, a corner with studs that building bricks should fit on, or a block that you turn into your own idea. If a corner breaks or gets scratched, we only print that one again. The bottom has little bumps between the fan holes now, so your fingers should not block the air, and the feet are a bit higher. The big main board is started too: 172 of its 185 wires are drawn. The last 13 do not fit yet, so we are trying eight layers of copper instead of six. All of it only exists on the computer. Nothing is built yet.',
+      de: 'Die vier vorderen Ecken kann man jetzt abnehmen, jede hat nur eine Schraube. Normal sind sie durchsichtig lila wie der Rest. Unten kann man an beiden Ecken etwas anderes anschrauben: eine Öse für ein Band, eine Ecke mit Noppen, auf die Bausteine passen sollen, oder einen Block, aus dem man seine eigene Idee macht. Wenn eine Ecke bricht oder verkratzt, drucken wir nur diese eine neu. Der Boden hat jetzt kleine Hubbel zwischen den Löchern vom Lüfter, damit die Finger die Luft nicht zuhalten, und die Füße sind etwas höher. Auch die große Hauptplatine ist angefangen: 172 von 185 Leitungen sind gezeichnet. Die letzten 13 passen noch nicht, deshalb probieren wir acht Lagen Kupfer statt sechs. Das alles gibt es nur am Computer. Gebaut ist noch nichts.'
+    },
+    picture: { file: 'corners.webp', en: 'The closed console from the front: a yellow corner with a loop on the left, a red corner with four studs on the right', de: 'Die geschlossene Konsole von vorn: links eine gelbe Ecke mit Öse, rechts eine rote Ecke mit vier Noppen' }
+  },
+  {
     date: '2026-12-27',
     title: { en: 'A hidden cable and a heat door', de: 'Ein verstecktes Kabel und eine Wärmeklappe' },
     text: {
