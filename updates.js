@@ -7,6 +7,15 @@
    Keep the commas between the blocks, and use ' only as \' inside the text. */
 window.UPDATES = [
   {
+    date: '2026-12-29',
+    title: { en: 'Plates you can swap', de: 'Platten zum Tauschen' },
+    text: {
+      en: 'The plan is to make two consoles now, and the second one looks different: white on top, black at the bottom. Its lid gets a thin plate that you can change. It hooks in at the hinge and clips on at the front, so you do not need a screwdriver. The light in the lid shines through the logo. There are three designs so far. All of it only exists on the computer, and we still have to print a small piece to see if the clips are any good.',
+      de: 'Geplant sind jetzt zwei Konsolen, und die zweite sieht anders aus: oben weiß, unten schwarz. Ihr Deckel bekommt eine dünne Platte, die man wechseln kann. Hinten wird sie eingehakt, vorn klickt sie ein, einen Schraubenzieher braucht man also nicht. Das Licht im Deckel scheint durch das Logo. Bisher gibt es drei Motive. Alles gibt es nur am Computer, und wir müssen erst noch ein kleines Stück drucken, um zu sehen, ob die Clips etwas taugen.'
+    },
+    picture: { file: 'plate-off.webp', en: 'The Foil plate floats above the lid of the white and black console', de: 'Die Foil-Platte schwebt über dem Deckel der weiß-schwarzen Konsole' }
+  },
+  {
     date: '2026-12-28',
     title: { en: 'A small camera with a big ring', de: 'Eine kleine Kamera mit großem Ring' },
     text: {
