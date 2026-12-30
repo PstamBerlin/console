@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='2' width='26' height='13' rx='4' fill='%23A78BFA'/%3E%3Crect x='3' y='17' width='26' height='13' rx='4' fill='%23A78BFA'/%3E%3Crect x='7' y='5' width='18' height='7' rx='1.5' fill='%232E1065'/%3E%3Crect x='11' y='20' width='10' height='7' rx='1.5' fill='%23FDE68A'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="springy.css?v=dd888bfc"><link rel="stylesheet" href="site.css?v=a99e8513">
+<link rel="stylesheet" href="springy.css?v=dd888bfc"><link rel="stylesheet" href="site.css?v=09fa15ca">
 <script>{const d=document.documentElement;d.className='js';let l=null;try{l=localStorage.getItem('console-lang')}catch(e){}d.lang=l==='de'||l==='en'?l:/^de/i.test(navigator.language||'')?'de':'en'}</script>
 </head>
 <body>
@@ -78,7 +78,7 @@
 
 <section class="sp-panel" id="pictures">
 <h2 class="sp-line"><span class="en" lang="en">How it should look</span><span class="de" lang="de">Wie sie aussehen soll</span></h2>
-<div class="sp-seg paint" id="paint" role="group" data-en="Colour of the console" data-de="Farbe der Konsole"><span class="pill"></span><button type="button" data-paint="purple"><span class="en" lang="en">Purple</span><span class="de" lang="de">Lila</span></button><button type="button" data-paint="white"><span class="en" lang="en">White</span><span class="de" lang="de">Weiß</span></button><button type="button" data-paint="black"><span class="en" lang="en">Black</span><span class="de" lang="de">Schwarz</span></button><button type="button" data-paint="both"><span class="en" lang="en">Both</span><span class="de" lang="de">Beides</span></button></div>
+<div class="sp-seg paint" id="paint" role="group" data-en="Colour of the console" data-de="Farbe der Konsole"><span class="pill"></span><button type="button" data-paint="purple"><span class="en" lang="en">Purple</span><span class="de" lang="de">Lila</span></button><button type="button" data-paint="both"><span class="en" lang="en">White and black</span><span class="de" lang="de">Weiß und Schwarz</span></button></div>
 <div class="shots" id="shots"></div>
 <p class="fine"><span class="en" lang="en">Computer pictures, not photos.</span><span class="de" lang="de">Computerbilder, keine Fotos.</span></p>
 </section>
@@ -88,11 +88,13 @@
 <div class="plates">
 <div>
 <div class="faces" id="faces"></div>
-<div class="sp-seg paint" id="plate" role="group" data-en="The plate on the lid" data-de="Die Platte auf dem Deckel"><span class="pill"></span><button type="button" data-face="foil">Foil</button><button type="button" data-face="p"><span class="en" lang="en">P logo</span><span class="de" lang="de">P-Logo</span></button><button type="button" data-face="star"><span class="en" lang="en">Star</span><span class="de" lang="de">Stern</span></button><button type="button" data-face="off"><span class="en" lang="en">Take it off</span><span class="de" lang="de">Abnehmen</span></button></div>
+<div class="sp-seg paint" id="plate" role="group" data-en="The plate on the lid" data-de="Die Platte auf dem Deckel"><span class="pill"></span><button type="button" data-face="stickers"><span class="en" lang="en">Stickers</span><span class="de" lang="de">Sticker</span></button><button type="button" data-face="foil">Foil</button><button type="button" data-face="p"><span class="en" lang="en">P logo</span><span class="de" lang="de">P-Logo</span></button><button type="button" data-face="star"><span class="en" lang="en">Star</span><span class="de" lang="de">Stern</span></button></div>
+<button type="button" class="sp-btn quiet" id="lift" aria-pressed="false"><span class="down"><span class="en" lang="en">Take it off</span><span class="de" lang="de">Abnehmen</span></span><span class="up"><span class="en" lang="en">Put it back on</span><span class="de" lang="de">Wieder drauf</span></span></button>
 </div>
 <div class="says">
 <p><span class="en" lang="en">The second console gets a white lid and a black bottom. A thin plate lies on the lid and bends around the front edge. You change it, and the console looks different.</span><span class="de" lang="de">Die zweite Konsole bekommt einen weißen Deckel und einen schwarzen Boden. Auf dem Deckel liegt eine dünne Platte, die vorn um die Kante geht. Man tauscht sie, und die Konsole sieht anders aus.</span></p>
 <p><span class="en" lang="en">It hooks in at the hinge and clips on at the front, without screws. There is a light under it, so a part of every logo glows.</span><span class="de" lang="de">Hinten wird sie eingehakt, vorn klickt sie ein, ganz ohne Schrauben. Darunter sitzt ein Licht, deshalb leuchtet bei jedem Logo ein Teil.</span></p>
+<p><span class="en" lang="en">The sticker cover is the newest one. A special printer is meant to build up the ink, so every eye, cheek and strap stands out a little. The P gets no ink, so the light still comes through.</span><span class="de" lang="de">Neu ist die Platte mit den Stickern. Ein besonderer Drucker soll die Tinte aufbauen, damit jedes Auge, jede Backe und jeder Riemen ein bisschen heraussteht. Auf das P kommt keine Tinte, dort scheint das Licht weiter durch.</span></p>
 <p><span class="en" lang="en">The see-through purple console stays the way it is, without a plate.</span><span class="de" lang="de">Die durchsichtig lila Konsole bleibt, wie sie ist, ohne Platte.</span></p>
 </div>
 </div>
@@ -127,6 +129,6 @@
 </main>
 <footer><div class="card sponsor" id="sponsor"><h2><span class="en" lang="en">Sponsor</span><span class="de" lang="de">Sponsor</span></h2><p class="who"><span class="en" lang="en">Potential undisclosed sponsor</span><span class="de" lang="de">Möglicher, noch geheimer Sponsor</span></p><p><span class="en" lang="en">A maker of computer boards may help with peter:001. It is not final yet, but it looks good.</span><span class="de" lang="de">Ein Hersteller von Computerplatinen hilft vielleicht bei peter:001. Es ist noch nicht fest, sieht aber gut aus.</span></p></div><p><span class="en" lang="en">Made by Peter, with dad, and with help from AI.</span><span class="de" lang="de">Gemacht von Peter, mit Papa und mit Hilfe von KI.</span></p></footer>
 <script src="console-model.js?v=5ad96f84"></script><script src="film.js?v=1c1d187b"></script>
-<script src="console3d.js?v=2c85a67e"></script><script src="clicks.js?v=c90d36e4"></script><script src="springy.js?v=3ab4ab75"></script><script src="updates.js?v=83c9ba1a"></script><script src="parts.js?v=c7f02ec7"></script><script src="os.js?v=40e8d302"></script><script src="site.js?v=cb03dcb5"></script>
+<script src="console3d.js?v=2c85a67e"></script><script src="clicks.js?v=c90d36e4"></script><script src="springy.js?v=3ab4ab75"></script><script src="updates.js?v=cffbd248"></script><script src="parts.js?v=c7f02ec7"></script><script src="os.js?v=40e8d302"></script><script src="site.js?v=4ff0bea8"></script>
 </body>
 </html>

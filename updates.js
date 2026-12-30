@@ -7,6 +7,15 @@
    Keep the commas between the blocks, and use ' only as \' inside the text. */
 window.UPDATES = [
   {
+    date: '2026-12-30',
+    title: { en: 'A lid full of stickers', de: 'Ein Deckel voller Sticker' },
+    text: {
+      en: 'There is a fourth plate for the white and black console, and it is full of our own stickers: a fox, a robot, an owl, a frog and many more. They are meant to be 3D. A UV printer can build up ink in thin layers, so 381 little parts each get their own height, up to 2 mm. The P in the middle gets no ink, and the plastic behind it is thin, so it should glow. Nothing is printed yet. First comes a small test piece, to see if the ink holds and how well the light gets through.',
+      de: 'Für die weiß-schwarze Konsole gibt es eine vierte Platte, und sie ist voller eigener Sticker: Fuchs, Roboter, Eule, Frosch und viele mehr. Sie sollen richtig 3D werden. Ein UV-Drucker kann Tinte in dünnen Schichten aufbauen, deshalb bekommen 381 kleine Teile jeweils ihre eigene Höhe, bis zu 2 mm. Auf das P in der Mitte kommt keine Tinte, und das Plastik dahinter ist dünn, darum sollte es leuchten. Gedruckt ist noch nichts. Zuerst kommt ein kleines Teststück, um zu sehen, ob die Tinte hält und wie gut das Licht durchkommt.'
+    },
+    picture: { file: 'stickers.webp', en: 'Close-up of the sticker plate: raised animals and things around a glowing P', de: 'Die Sticker-Platte von Nahem: erhabene Tiere und Dinge um ein leuchtendes P' }
+  },
+  {
     date: '2026-12-29',
     title: { en: 'Plates you can swap', de: 'Platten zum Tauschen' },
     text: {
