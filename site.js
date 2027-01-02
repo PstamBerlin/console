@@ -75,8 +75,9 @@
   $('caps').innerHTML = STEPS.map((s, i) => (!i ? '' : `<div class="cap" data-i="${i}">${s.h ? `<h2>${both(...s.h)}</h2><p>${both(...s.p)}</p>` : ''}${s.s ? `<dl>${s.s.map(([a, b, x, y]) => `<div><dt>${a === b ? a : both(a, b)}</dt><dd>${(y ? both(x, y) : x).replace(/ (W|GB|mAh)\b/g, '\u00a0$1')}</dd></div>`).join('')}</dl>` : ''}</div>`)).join('');
   const caps = [document.querySelector('.cap.first'), ...$('caps').children], N = STEPS.length - 1, film = $('film'), pin = $('pin');
   const smooth = (u) => u * u * (3 - 2 * u), picture = (s) => Math.round(s >= 60 ? (s - 60) * 30 : 720 + (s - 37) * 15), STOPS = STEPS.map((s) => picture(s.at)), reel = $('reel'), shot = $('shot'), thrifty = navigator.connection && navigator.connection.saveData; let at = 0, want = 0, going = 0, shown = -1;
-  const flip = window.ConsoleFilm ? ConsoleFilm(reel, { last: STOPS[N], stops: STOPS, dir: 'film2', tall: () => phone.matches, onready: () => { if (!going) pose(at); } }) : null;
-  if (flip) { const go = () => flip.load(false); if (!thrifty) { if (document.readyState === 'complete') setTimeout(go, 300); else addEventListener('load', () => setTimeout(go, 300)); } phone.addEventListener('change', () => { flip.load(at > .02); pose(at); }); }
+  const upright = matchMedia('(max-width: 900px) and (max-aspect-ratio: 17/20)');   // phones and tablets held upright get the tall pictures, a low wide window gets the wide ones
+  const flip = window.ConsoleFilm ? ConsoleFilm(reel, { last: STOPS[N], stops: STOPS, dir: 'film2', tall: () => upright.matches, onready: () => { if (!going) pose(at); } }) : null;
+  if (flip) { const go = () => flip.load(false); if (!thrifty) { if (document.readyState === 'complete') setTimeout(go, 300); else addEventListener('load', () => setTimeout(go, 300)); } upright.addEventListener('change', () => { flip.load(at > .02); pose(at); }); }
   function pose(p) {
     const i = Math.min(N - 1, Math.floor(p)), t = Math.max(0, Math.min(1, (p - i - .2) / .6)), u = calm ? Math.round(p - i) : t, n = Math.round(i + smooth(t)); if (p > .02) flip.load(true);
     reel.style.opacity = flip.show(STOPS[i] + (STOPS[i + 1] - STOPS[i]) * u) ? 1 : 0;   // until the first picture is here, the still one (#shot) shows
