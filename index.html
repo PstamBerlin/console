@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>peter:001, my own game console</title>
-<meta name="description" content="A folding game console with two screens and a see-through purple shell, designed from scratch. It is not built yet, but you can try it in the browser.">
+<meta name="description" content="A folding game console with two screens, designed from scratch. One will be white and black, one see-through purple. It is not built yet, but you can try it in the browser.">
 <meta name="theme-color" content="#140833">
 <link rel="canonical" href="https://console.peterstam.eu/">
 <meta property="og:type" content="website">
@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='2' width='26' height='13' rx='4' fill='%23A78BFA'/%3E%3Crect x='3' y='17' width='26' height='13' rx='4' fill='%23A78BFA'/%3E%3Crect x='7' y='5' width='18' height='7' rx='1.5' fill='%232E1065'/%3E%3Crect x='11' y='20' width='10' height='7' rx='1.5' fill='%23FDE68A'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="springy.css?v=dd888bfc"><link rel="stylesheet" href="site.css?v=09fa15ca">
+<link rel="stylesheet" href="springy.css?v=dd888bfc"><link rel="stylesheet" href="site.css?v=31769a6e">
 <script>{const d=document.documentElement;d.className='js';let l=null;try{l=localStorage.getItem('console-lang')}catch(e){}d.lang=l==='de'||l==='en'?l:/^de/i.test(navigator.language||'')?'de':'en'}</script>
 </head>
 <body>
@@ -31,10 +31,10 @@
 <main id="main" tabindex="-1">
 <section class="film" id="film">
 <div class="pin" id="pin">
-<canvas id="look" role="img"></canvas><canvas id="reel" data-ready="582" aria-hidden="true"></canvas><picture class="shot" id="shot" aria-hidden="true"><source media="(max-width:600px)" srcset="pictures/hero-phone.webp"><img src="pictures/hero.webp" width="1800" height="1800" alt="" fetchpriority="high"></picture><img class="fallback" id="nolook" src="pictures/inside.webp" width="1080" height="1080" alt="" hidden>
+<picture class="shot" id="shot"><source media="(max-width:900px)" srcset="pictures/hero-phone.webp" width="1080" height="1350"><img src="pictures/hero.webp" width="1920" height="1080" alt="The white and black console, open, with both screens lit" fetchpriority="high"></picture><canvas id="reel" aria-hidden="true"></canvas>
 <div class="cap first on">
 <h1>peter:001</h1>
-<p class="lead"><span class="en" lang="en">My own game console, designed from scratch. It folds like a book, has two screens and a see-through purple shell. It is not built yet, but you can turn this one and press its buttons. Scroll to take it apart.</span><span class="de" lang="de">Meine eigene Spielkonsole, ganz von vorn entworfen. Sie klappt auf wie ein Buch, hat zwei Bildschirme und ein durchsichtiges lila Gehäuse. Gebaut ist sie noch nicht, aber diese hier kannst du drehen und ihre Knöpfe drücken. Scroll, um sie auseinanderzunehmen.</span></p>
+<p class="lead"><span class="en" lang="en">My own game console, designed from scratch. It folds like a book and has two screens. I am planning two: this white and black one and a see-through purple one. They are not built yet. Scroll to take this one apart.</span><span class="de" lang="de">Meine eigene Spielkonsole, ganz von vorn entworfen. Sie klappt auf wie ein Buch und hat zwei Bildschirme. Ich plane zwei: diese weiß-schwarze und eine durchsichtig lila. Gebaut sind sie noch nicht. Scroll, um diese hier auseinanderzunehmen.</span></p>
 <div class="two"><button type="button" class="sp-btn main" id="try"><span class="en" lang="en">Try the simulator</span><span class="de" lang="de">Zum Simulator</span></button><button type="button" class="sp-btn quiet snd" aria-pressed="false"></button></div>
 </div>
 <div id="caps"></div>
@@ -46,6 +46,7 @@
 
 <section class="play" id="play">
 <h2><span class="en" lang="en">Now it is your turn</span><span class="de" lang="de">Jetzt bist du dran</span></h2>
+<p class="other"><span class="en" lang="en">This is the see-through purple one. Turn it, press its buttons, play on it.</span><span class="de" lang="de">Das ist die durchsichtig lila Konsole. Dreh sie, drück ihre Knöpfe, spiel darauf.</span></p>
 <div class="stage" id="stage">
 <canvas id="sim" tabindex="0" role="application"></canvas>
 <div class="flat" id="flat" hidden></div>
@@ -111,7 +112,7 @@
 <h2 class="sp-line"><span class="en" lang="en">How far it is</span><span class="de" lang="de">Wie weit wir sind</span></h2>
 <ol class="path">
 <li class="sp-drip done"><h3><span class="en" lang="en">Done</span><span class="de" lang="de">Fertig</span></h3><ul><li><span class="en" lang="en">The 3D model</span><span class="de" lang="de">Das 3D-Modell</span></li><li><span class="en" lang="en">The plan of all chips and wires, checked by a program</span><span class="de" lang="de">Der Plan aller Chips und Leitungen, von einem Programm geprüft</span></li><li><span class="en" lang="en">Six small boards, for the buttons, the memory card and the lid, drawn and checked</span><span class="de" lang="de">Sechs kleine Platinen, für die Knöpfe, die Speicherkarte und den Deckel, gezeichnet und geprüft</span></li></ul></li>
-<li class="sp-drip now"><h3><span class="en" lang="en">Now</span><span class="de" lang="de">Jetzt</span></h3><ul><li><span class="en" lang="en">Heat: a door that can take more of it, and tests on the computer</span><span class="de" lang="de">Wärme: eine Klappe, die mehr davon aushält, und Tests am Computer</span></li><li><span class="en" lang="en">The big main board: drawing the last wires</span><span class="de" lang="de">Die große Hauptplatine: die letzten Leitungen zeichnen</span></li></ul></li>
+<li class="sp-drip now"><h3><span class="en" lang="en">Now</span><span class="de" lang="de">Jetzt</span></h3><ul><li><span class="en" lang="en">The metal plate in the bottom, and how warm the console gets</span><span class="de" lang="de">Die Metallplatte im Boden und wie warm die Konsole wird</span></li><li><span class="en" lang="en">The big main board: drawing the last wires</span><span class="de" lang="de">Die große Hauptplatine: die letzten Leitungen zeichnen</span></li></ul></li>
 <li class="sp-drip next"><h3><span class="en" lang="en">Then</span><span class="de" lang="de">Danach</span></h3><ul><li><span class="en" lang="en">Order the parts and solder them</span><span class="de" lang="de">Teile bestellen und löten</span></li><li><span class="en" lang="en">Find out if it really works</span><span class="de" lang="de">Herausfinden, ob sie wirklich geht</span></li></ul></li>
 </ol>
 </section>
@@ -128,7 +129,7 @@
 </section>
 </main>
 <footer><div class="card sponsor" id="sponsor"><h2><span class="en" lang="en">Sponsor</span><span class="de" lang="de">Sponsor</span></h2><p class="who"><span class="en" lang="en">Potential undisclosed sponsor</span><span class="de" lang="de">Möglicher, noch geheimer Sponsor</span></p><p><span class="en" lang="en">A maker of computer boards may help with peter:001. It is not final yet, but it looks good.</span><span class="de" lang="de">Ein Hersteller von Computerplatinen hilft vielleicht bei peter:001. Es ist noch nicht fest, sieht aber gut aus.</span></p></div><p><span class="en" lang="en">Made by Peter, with dad, and with help from AI.</span><span class="de" lang="de">Gemacht von Peter, mit Papa und mit Hilfe von KI.</span></p></footer>
-<script src="console-model.js?v=5ad96f84"></script><script src="film.js?v=1c1d187b"></script>
-<script src="console3d.js?v=2c85a67e"></script><script src="clicks.js?v=c90d36e4"></script><script src="springy.js?v=3ab4ab75"></script><script src="updates.js?v=40075c6a"></script><script src="parts.js?v=c7f02ec7"></script><script src="os.js?v=40e8d302"></script><script src="site.js?v=8982f082"></script>
+<script src="console-model.js?v=5ad96f84"></script><script src="film.js?v=e54f63a9"></script>
+<script src="console3d.js?v=2c85a67e"></script><script src="clicks.js?v=c90d36e4"></script><script src="springy.js?v=3ab4ab75"></script><script src="updates.js?v=bc25d536"></script><script src="parts.js?v=f6e4e7b3"></script><script src="os.js?v=40e8d302"></script><script src="site.js?v=72e79cba"></script>
 </body>
 </html>
